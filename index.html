@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FOCUS. | Organize sua rotina com clareza</title>
+<meta name="description" content="FOCUS: organize as tarefas da empresa, da vida pessoal e da academia em um aplicativo simples.">
+<meta name="theme-color" content="#f7f7f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-maskable.png">
+
+<script>
+  // Aplica o tema antes de desenhar a página, para evitar um clarão ao abrir.
+  const THEME_KEY = 'focus.theme';
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function readTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return ['light', 'dark'].includes(saved) ? saved : 'auto';
+    } catch { return 'auto'; }
+  }
+
+  function applyTheme(theme) {
+    const dark = theme === 'dark' || (theme === 'auto' && systemDark.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#0d0d0d' : '#f7f7f7';
+  }
+
+  applyTheme(readTheme());
+</script>
+
+<style>
+  /* ---------- Cores ---------- */
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f7;
+    --surface: #ffffff;
+    --selected: #e4e4e4;
+    --line: #dadada;
+    --control: #6b6b6b;
+    --text: #0d0d0d;
+    --muted: #555555;
+    --strong: #0d0d0d;
+    --on-strong: #ffffff;
+    --nav-height: 4.5rem;
+    --dock-height: 4.75rem;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d0d0d;
+    --surface: #1a1a1a;
+    --selected: #363636;
+    --line: #343434;
+    --control: #9a9a9a;
+    --text: #f5f5f5;
+    --muted: #b8b8b8;
+    --strong: #ffffff;
+    --on-strong: #0d0d0d;
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1.0625rem/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, p, ul, ol, fieldset { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  legend { padding: 0; }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  a { color: inherit; }
+  h1:focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .icon { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- Estrutura das telas ---------- */
+  .screen {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem calc(var(--nav-height) + var(--safe-bottom) + 1.5rem);
+  }
+  .screen.has-dock { padding-bottom: calc(var(--nav-height) + var(--dock-height) + var(--safe-bottom) + 1.5rem); }
+  .screen.full { padding-bottom: calc(var(--safe-bottom) + 2rem); }
+  .screen-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  h1 { font-size: 2.125rem; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; }
+  h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -.015em; }
+  .subtitle { color: var(--muted); margin-top: .25rem; }
+  .icon-button {
+    display: grid; place-items: center; flex: none;
+    width: 3rem; height: 3rem; border-radius: .75rem;
+    text-decoration: none;
+  }
+  .icon-button .icon { width: 1.75rem; height: 1.75rem; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .75rem; }
+  .text-link { display: inline-flex; align-items: center; min-height: 3rem; gap: .125rem; font-weight: 600; text-decoration: none; }
+  .text-link .icon { width: 1.25rem; height: 1.25rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
+
+  /* ---------- Botões ---------- */
+  .button {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    width: 100%; min-height: 3.5rem; padding: .5rem 1rem;
+    border: 1.5px solid var(--strong); border-radius: .875rem;
+    font-size: 1.125rem; font-weight: 700; text-decoration: none; text-align: center;
+  }
+  .button.primary { background: var(--strong); color: var(--on-strong); }
+  .button:active, .icon-button:active, .setting:active, .category:active { opacity: .7; }
+
+  /* ---------- Início ---------- */
+  .today-title { font-size: 1.625rem; font-weight: 800; }
+  .today-date::first-letter, .day-title::first-letter { text-transform: uppercase; }
+  .progress { padding: .75rem 1rem; margin: .625rem 0; }
+  .progress-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .progress-label { font-weight: 600; }
+  .progress-count { font-size: 1.875rem; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
+  .ring { width: 4.25rem; height: 4.25rem; flex: none; fill: none; stroke-width: 5; }
+  .ring-track { stroke: var(--selected); }
+  .ring-value { stroke: var(--strong); transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .25s; }
+  .ring-check { stroke: var(--strong); stroke-linecap: round; stroke-linejoin: round; }
+  .bar { height: .625rem; margin-top: .5rem; border-radius: 1rem; background: var(--selected); overflow: hidden; }
+  .bar-value { height: 100%; width: 0; border-radius: inherit; background: var(--strong); transition: width .25s; }
+
+  .categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .category {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; min-height: 5.5rem; padding: .5rem .25rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 1rem;
+    text-align: center; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere;
+  }
+  .category .icon { width: 1.75rem; height: 1.75rem; margin-bottom: .25rem; }
+  .category small { font-size: .9375rem; font-weight: 400; color: var(--muted); }
+
+  .overdue { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 3.25rem; padding: .5rem 1rem; margin-top: .625rem; text-align: left; font-weight: 600; border-color: var(--control); }
+
+  /* ---------- Lista de tarefas ---------- */
+  .task { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .task-check { display: grid; place-items: center; width: 3.25rem; min-height: 4.25rem; flex: none; margin-left: -.5rem; }
+  .task-circle { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border: 2px solid var(--control); border-radius: 50%; color: transparent; }
+  .task-circle .icon { width: 1.125rem; height: 1.125rem; stroke-width: 3; }
+  .task-open { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; padding: .75rem 0 .75rem .25rem; text-align: left; }
+  .task-text { flex: 1; min-width: 0; }
+  .task-name { display: block; font-size: 1.125rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .375rem; margin-top: .125rem; color: var(--muted); font-size: 1rem; }
+  .task-meta .icon { width: 1.125rem; height: 1.125rem; }
+  .task-late { color: var(--text); font-weight: 700; }
+  .task.done .task-circle { background: var(--strong); border-color: var(--strong); color: var(--on-strong); }
+  .task.done .task-name { color: var(--muted); font-weight: 500; text-decoration: line-through; }
+  .group-title { margin-top: 1.5rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); font-size: 1.125rem; }
+  .empty { margin-top: 1rem; padding: 1.75rem 1.25rem; text-align: center; border-style: dashed; border-color: var(--control); }
+  .empty strong { display: block; font-size: 1.125rem; }
+  .empty span { display: block; margin-top: .25rem; color: var(--muted); }
+
+  /* ---------- Filtros e busca ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: .375rem; }
+  .filter {
+    flex: 1 1 auto; min-height: 3rem; padding: 0 .5rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: .75rem;
+    font-size: 1rem; font-weight: 600;
+  }
+  .filter[aria-pressed="true"] { background: var(--strong); border-color: var(--strong); color: var(--on-strong); }
+  .hint { margin-top: .875rem; color: var(--muted); font-size: 1rem; }
+  .search { margin-bottom: .75rem; }
+
+  /* ---------- Agenda ---------- */
+  .day-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+  .day-nav button { min-height: 3rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); font-size: 1rem; font-weight: 600; }
+  .day-nav button:disabled { color: var(--muted); background: transparent; cursor: default; }
+
+  /* ---------- Formulário ---------- */
+  .form-header { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: center; margin: -.5rem -.5rem 1.25rem; text-align: center; }
+  .form-header h1 { font-size: 1.5rem; letter-spacing: -.02em; }
+  .field { margin-bottom: 1.375rem; }
+  .field-label { display: block; margin-bottom: .5rem; font-size: 1.125rem; font-weight: 700; }
+  .text-input, .picker {
+    width: 100%; min-height: 3.5rem;
+    background: var(--surface); border: 1px solid var(--control); border-radius: .875rem;
+    font-size: 1.125rem;
+  }
+  .text-input { padding: .5rem 1rem; }
+  .text-input::placeholder { color: var(--muted); opacity: 1; }
+  .invalid { border: 2px solid var(--text); }
+  .error { display: flex; align-items: center; gap: .375rem; margin-top: .5rem; font-weight: 700; }
+  .picker { position: relative; display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; }
+  .picker-text { flex: 1; }
+  .picker-text.placeholder { color: var(--muted); }
+  .picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .picker:focus-within { outline: 3px solid var(--text); outline-offset: 2px; }
+  .picker-row { display: flex; gap: .5rem; }
+  .picker-row button { flex: none; min-height: 3.5rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: .875rem; font-weight: 600; }
+  .choice { position: relative; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choice input:checked + .category, .choice input:checked + .theme-option { background: var(--selected); border-color: var(--strong); box-shadow: inset 0 0 0 1px var(--strong); }
+  .choice input:focus-visible + * { outline: 3px solid var(--text); outline-offset: 2px; }
+  .form-actions { display: grid; gap: .75rem; margin-top: 2rem; }
+  .delete-button { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+
+  /* ---------- Ajustes ---------- */
+  .settings-group { margin-bottom: 1.75rem; }
+  .settings-group > h2 { margin-bottom: .625rem; }
+  .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .theme-option { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .375rem; min-height: 5rem; padding: .5rem .25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; font-size: 1rem; font-weight: 600; }
+  .setting { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 4.75rem; padding: .75rem 1rem; text-align: left; }
+  .setting + .setting { margin-top: .5rem; }
+  .setting > .icon:first-child { width: 1.75rem; height: 1.75rem; }
+  .setting-text { flex: 1; }
+  .setting-text strong { display: block; font-size: 1.125rem; }
+  .setting-text span { display: block; color: var(--muted); font-size: 1rem; }
+  .notice { display: flex; gap: .875rem; padding: 1rem; background: var(--selected); border-radius: 1rem; }
+  .version { text-align: center; color: var(--muted); }
+
+  /* ---------- Barra inferior ---------- */
+  .bottom { position: fixed; inset: auto 0 0; z-index: 10; background: var(--bg); }
+  .dock { max-width: 36rem; height: var(--dock-height); margin: 0 auto; padding: .625rem 1rem; }
+  .nav { border-top: 1px solid var(--line); padding-bottom: var(--safe-bottom); }
+  .nav ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 36rem; margin: 0 auto; }
+  .nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; height: var(--nav-height); color: var(--muted); font-size: .9375rem; font-weight: 500; text-decoration: none; }
+  .nav a:focus-visible { outline-offset: -4px; }
+  .nav a[aria-current="page"] { color: var(--text); font-weight: 800; box-shadow: inset 0 3px var(--strong); }
+  .nav a[aria-current="page"] .icon { stroke-width: 2.6; }
+
+  /* ---------- Avisos e janelas ---------- */
+  .toast {
+    position: fixed; z-index: 20; left: 1rem; right: 1rem;
+    bottom: calc(var(--nav-height) + var(--dock-height) + var(--safe-bottom) + .5rem);
+    max-width: 34rem; margin: 0 auto; padding: 1rem 1.125rem;
+    background: var(--strong); color: var(--on-strong);
+    border-radius: .875rem; font-size: 1.125rem; font-weight: 600; text-align: center;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s;
+  }
+  .toast.visible { opacity: 1; visibility: visible; }
+  dialog { width: min(26rem, calc(100% - 2rem)); padding: 1.5rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 1.25rem; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  .dialog-text { margin: .75rem 0 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .dialog-actions { display: grid; gap: .625rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+
+<body>
+<!-- Ícones usados em todo o app -->
+<svg hidden aria-hidden="true">
+  <symbol id="i-empresa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9 3a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v3.5h8V11h4v1.500h8V9a2 2 0 0 0-2-2h-3V5a2 2 0 0 0-2-2H9Zm6 4H9V5h6v2ZM2 14v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5h-8v1.500h-4V14H2Z"/></symbol>
+  <symbol id="i-pessoal" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.5 1.5 11.700l1.3 1.500L4 12.200V20a1 1 0 0 0 1 1h5v-6h4v6h5a1 1 0 0 0 1-1v-7.800l1.2 1 1.3-1.500L12 2.500Z"/></symbol>
+  <symbol id="i-academia" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 6h2.500a1 1 0 0 1 1 1v3.750h7V7a1 1 0 0 1 1-1H19a1 1 0 0 1 1 1v1.500h1a1 1 0 0 1 1 1v1.250h1v2.500h-1v1.250a1 1 0 0 1-1 1h-1V17a1 1 0 0 1-1 1h-2.500a1 1 0 0 1-1-1v-3.750h-7V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1.500H3a1 1 0 0 1-1-1v-1.250H1v-2.500h1V9.500a1 1 0 0 1 1-1h1V7a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 9.500V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.500h.01M12 17.500h.01"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.600a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.200z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 10.500l5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15.500V3.500M7 8.500l5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.500h2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.500V11c0 4.5 2.8 8 7 10 4.2-2 7-5.5 7-10V5.500L12 3ZM9 11.500l2.2 2.200L15 10"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.6 19 19M5 19l1.4-1.400M17.6 6.4 19 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500Z"/></symbol>
+</svg>
+
+<main>
+  <!-- Início -->
+  <section class="screen has-dock" id="tela-inicio" hidden>
+    <header class="screen-header">
+      <div>
+        <h1 tabindex="-1">FOCUS.</h1>
+        <p class="subtitle">Organize sua rotina com clareza.</p>
+      </div>
+      <a class="icon-button" href="#ajustes" aria-label="Abrir ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></a>
+    </header>
+
+    <h2 class="today-title">Hoje</h2>
+    <p class="today-date subtitle" id="today-date"></p>
+
+    <div class="card progress">
+      <div class="progress-top">
+        <div>
+          <p class="progress-label">Progresso do dia</p>
+          <p class="progress-count" id="progress-count"></p>
+          <p id="progress-text"></p>
+        </div>
+        <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ring-track" cx="32" cy="32" r="28"/>
+          <circle class="ring-value" id="ring-value" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <path class="ring-check" d="m22 33 7 7 14-15"/>
+        </svg>
+      </div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Progresso do dia" aria-valuemin="0" aria-valuemax="100"><div class="bar-value" id="bar-value"></div></div>
+    </div>
+
+    <div class="categories" id="home-categories"></div>
+    <button class="card overdue" id="overdue" type="button" hidden><span id="overdue-text"></span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+
+    <div class="section-head">
+      <h2>Atividades de hoje</h2>
+      <a class="text-link" href="#tarefas" id="see-all">Ver todas <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+    <div id="home-list"></div>
+  </section>
+
+  <!-- Agenda -->
+  <section class="screen has-dock" id="tela-agenda" hidden>
+    <header class="screen-header">
+      <div>
+        <h1 tabindex="-1">Agenda</h1>
+        <p class="subtitle">Consulte suas atividades por data.</p>
+      </div>
+    </header>
+    <div class="picker">
+      <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+      <strong class="picker-text" id="agenda-date-text"></strong>
+      <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+      <input type="date" id="agenda-date" max="9999-12-31" aria-label="Escolher data da agenda">
+    </div>
+    <div class="day-nav">
+      <button type="button" data-day="-1">Anterior</button>
+      <button type="button" data-day="0" id="agenda-today">Hoje</button>
+      <button type="button" data-day="1">Próximo</button>
+    </div>
+    <h2 class="group-title day-title" id="agenda-weekday"></h2>
+    <div id="agenda-list"></div>
+  </section>
+
+  <!-- Tarefas -->
+  <section class="screen has-dock" id="tela-tarefas" hidden>
+    <header class="screen-header">
+      <div>
+        <h1 tabindex="-1">Tarefas</h1>
+        <p class="subtitle">Gerencie suas atividades.</p>
+      </div>
+      <button class="icon-button" type="button" id="search-toggle" aria-label="Buscar tarefa" aria-expanded="false" aria-controls="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </header>
+    <input class="text-input search" id="search" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" autocomplete="off" hidden>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
+    <p class="hint" id="tasks-hint">Toque em uma tarefa para editar ou excluir.</p>
+    <div id="tasks-list"></div>
+  </section>
+
+  <!-- Ajustes -->
+  <section class="screen" id="tela-ajustes" hidden>
+    <header class="screen-header">
+      <div>
+        <h1 tabindex="-1">Ajustes</h1>
+        <p class="subtitle">Personalize o FOCUS.</p>
+      </div>
+    </header>
+
+    <fieldset class="settings-group">
+      <legend class="field-label">Aparência</legend>
+      <div class="theme-options" id="theme-options">
+        <label class="choice"><input type="radio" name="theme" value="auto"><span class="theme-option"><svg class="icon" aria-hidden="true"><use href="#i-auto"/></svg>Automático</span></label>
+        <label class="choice"><input type="radio" name="theme" value="light"><span class="theme-option"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Claro</span></label>
+        <label class="choice"><input type="radio" name="theme" value="dark"><span class="theme-option"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Escuro</span></label>
+      </div>
+    </fieldset>
+
+    <div class="settings-group">
+      <h2>Cópia de segurança</h2>
+      <button class="card setting" type="button" id="export">
+        <svg class="icon" aria-hidden="true"><use href="#i-export"/></svg>
+        <span class="setting-text"><strong>Exportar backup</strong><span>Salvar uma cópia das tarefas</span></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <button class="card setting" type="button" id="import">
+        <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
+        <span class="setting-text"><strong>Importar backup</strong><span>Restaurar uma cópia salva</span></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <input type="file" id="import-file" accept=".json,application/json" aria-label="Arquivo de backup" hidden>
+    </div>
+
+    <div class="settings-group">
+      <h2>Instalação no Android</h2>
+      <button class="card setting" type="button" id="install">
+        <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        <span class="setting-text"><strong>Instalar aplicativo</strong><span>Adicionar o FOCUS à tela inicial</span></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <p class="hint" id="installed" hidden>O FOCUS já está instalado neste aparelho.</p>
+    </div>
+
+    <div class="settings-group">
+      <h2>Seus dados</h2>
+      <div class="notice">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        <p>Suas tarefas ficam salvas somente neste aparelho. Antes de trocar de celular ou limpar os dados do navegador, exporte um backup.</p>
+      </div>
+    </div>
+    <p class="version">FOCUS. Versão 1.0</p>
+  </section>
+
+  <!-- Nova tarefa / Editar tarefa -->
+  <section class="screen full" id="tela-formulario" hidden>
+    <header class="form-header">
+      <button class="icon-button" type="button" data-close-form aria-label="Voltar"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <h1 tabindex="-1" id="form-title">Nova tarefa</h1>
+    </header>
+    <form id="task-form" novalidate autocomplete="off">
+      <div class="field">
+        <label class="field-label" for="task-name">Nome da atividade</label>
+        <input class="text-input" id="task-name" type="text" maxlength="120" placeholder="Ex.: reunião com a equipe" autocapitalize="sentences" enterkeyhint="done" aria-describedby="name-error">
+        <p class="error" id="name-error" role="alert" hidden>Escreva o nome da atividade.</p>
+      </div>
+      <fieldset class="field">
+        <legend class="field-label">Categoria</legend>
+        <div class="categories" id="form-categories"></div>
+      </fieldset>
+      <div class="field">
+        <label class="field-label" for="task-date">Data</label>
+        <div class="picker" id="date-picker">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+          <span class="picker-text" id="task-date-text" aria-hidden="true"></span>
+          <input type="date" id="task-date" max="9999-12-31" aria-describedby="date-error">
+        </div>
+        <p class="error" id="date-error" role="alert" hidden>Escolha a data da atividade.</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="task-time">Horário (opcional)</label>
+        <div class="picker-row">
+          <div class="picker">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <span class="picker-text" id="task-time-text" aria-hidden="true"></span>
+            <input type="time" id="task-time">
+          </div>
+          <button type="button" id="clear-time" aria-label="Remover horário" hidden>Remover</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit" id="save-task">Salvar tarefa</button>
+        <button class="button" type="button" data-close-form>Cancelar</button>
+        <button class="delete-button" type="button" id="delete-task" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Excluir tarefa</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div class="bottom" id="bottom">
+  <div class="dock" id="dock"><a class="button primary" href="#nova"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Nova tarefa</a></div>
+  <nav class="nav" aria-label="Navegação principal">
+    <ul>
+      <li><a href="#inicio"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Início</a></li>
+      <li><a href="#agenda"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Agenda</a></li>
+      <li><a href="#tarefas"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Tarefas</a></li>
+      <li><a href="#ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</a></li>
+    </ul>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+  <h2 id="dialog-title"></h2>
+  <p class="dialog-text" id="dialog-text"></p>
+  <div class="dialog-actions">
+    <button class="button primary" type="button" id="dialog-confirm"></button>
+    <button class="button" type="button" id="dialog-cancel">Cancelar</button>
+  </div>
+</dialog>
+
+<noscript><p style="padding:1rem">Ative o JavaScript do navegador para usar o FOCUS.</p></noscript>
+
+<script>
+'use strict';
+
+/* ==================== Constantes e estado ==================== */
+const TASKS_KEY = 'focus.tasks';
+const DAMAGED_KEY = 'focus.tasks.damaged';
+const BACKUP_FORMAT = 'focus-backup';
+const BACKUP_VERSION = 1;
+const CATEGORIES = { empresa: 'Empresa', pessoal: 'Pessoal', academia: 'Academia' };
+const TABS = ['inicio', 'agenda', 'tarefas', 'ajustes'];
+
+const $ = (id) => document.getElementById(id);
+
+let tasks = [];
+let currentDay = toISODate(new Date());
+let agendaDate = currentDay;
+let categoryFilter = 'todas';
+let searchText = '';
+let route = null;          // rota visível agora
+let previousTab = null;    // aba de onde o formulário foi aberto
+let editingId = null;      // null = nova tarefa
+let installPrompt = null;
+const scrollByTab = {};
+
+/* ==================== Datas e textos ==================== */
+function toISODate(date) {
+  const pad = (n, size = 2) => String(n).padStart(size, '0');
+  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function parseISODate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setFullYear(year); // anos menores que 100
+  return date;
+}
+
+function addDays(iso, amount) {
+  const date = parseISODate(iso);
+  date.setDate(date.getDate() + amount);
+  return toISODate(date);
+}
+
+const formatDate = (iso, options) => parseISODate(iso).toLocaleDateString('pt-BR', options);
+const longDate = (iso) => formatDate(iso, { day: 'numeric', month: 'long', year: 'numeric' });
+const weekday = (iso) => formatDate(iso, { weekday: 'long' });
+
+function shortDate(iso) {
+  if (iso === currentDay) return 'Hoje';
+  if (iso === addDays(currentDay, 1)) return 'Amanhã';
+  if (iso === addDays(currentDay, -1)) return 'Ontem';
+  const sameYear = iso.slice(0, 4) === currentDay.slice(0, 4);
+  return formatDate(iso, { day: '2-digit', month: '2-digit', ...(sameYear ? {} : { year: 'numeric' }) });
+}
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const escapeHTML = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+/* ==================== Armazenamento ==================== */
+function isValidTask(task) {
+  return Boolean(task) && typeof task === 'object'
+    && typeof task.id === 'string' && task.id !== ''
+    && typeof task.name === 'string' && task.name.trim() !== '' && task.name.length <= 120
+    && Object.hasOwn(CATEGORIES, task.category)
+    && typeof task.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(task.date)
+    && toISODate(parseISODate(task.date)) === task.date
+    && (task.time === '' || (typeof task.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)))
+    && typeof task.done === 'boolean';
+}
+
+function isValidTaskList(list) {
+  return Array.isArray(list) && list.every(isValidTask)
+    && new Set(list.map((task) => task.id)).size === list.length;
+}
+
+function loadTasks() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(TASKS_KEY);
+    if (raw === null) { tasks = []; return; }
+    const saved = JSON.parse(raw);
+    if (isValidTaskList(saved)) { tasks = saved; return; }
+    tasks = Array.isArray(saved) ? saved.filter(isValidTask) : [];
+  } catch {
+    tasks = [];
+  }
+  // Guarda uma cópia do conteúdo original antes que algo seja sobrescrito.
+  try { if (raw !== null) localStorage.setItem(DAMAGED_KEY, raw); } catch { /* sem espaço ou sem acesso */ }
+  showToast('Não foi possível ler todas as tarefas salvas.');
+}
+
+/** Só altera a memória se a gravação no aparelho der certo. */
+function saveTasks(nextTasks) {
+  try {
+    localStorage.setItem(TASKS_KEY, JSON.stringify(nextTasks));
+  } catch {
+    showToast('Não foi possível salvar neste aparelho.');
+    return false;
+  }
+  tasks = nextTasks;
+  return true;
+}
+
+function createId() {
+  return window.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+/* ==================== Avisos e janelas ==================== */
+let toastTimer;
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('visible'), 4000);
+}
+
+/** Abre uma janela e devolve true se a pessoa confirmar. */
+function openDialog({ title, text, confirmLabel, canCancel = true }) {
+  const dialog = $('dialog');
+  if (dialog.open) return Promise.resolve(false);
+  $('dialog-title').textContent = title;
+  $('dialog-text').textContent = text;
+  $('dialog-confirm').textContent = confirmLabel;
+  $('dialog-cancel').hidden = !canCancel;
+  dialog.returnValue = '';
+  dialog.showModal();
+  (canCancel ? $('dialog-cancel') : $('dialog-confirm')).focus();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+  });
+}
+
+/* ==================== Desenho das telas ==================== */
+const byDateAndTime = (a, b) =>
+  a.date.localeCompare(b.date)
+  || (a.time || '99').localeCompare(b.time || '99')
+  || a.name.localeCompare(b.name, 'pt-BR');
+
+const tasksOn = (date) => tasks.filter((task) => task.date === date).sort(byDateAndTime);
+const isOverdue = (task) => !task.done && task.date < currentDay;
+
+function taskHTML(task, showDate) {
+  const name = escapeHTML(task.name);
+  const details = [CATEGORIES[task.category]];
+  if (showDate) details.push(shortDate(task.date));
+  if (task.time) details.push(task.time);
+  return `
+    <li class="task ${task.done ? 'done' : ''}">
+      <button class="task-check" type="button" data-toggle="${escapeHTML(task.id)}" aria-label="${task.done ? 'Reabrir' : 'Concluir'}: ${name}">
+        <span class="task-circle">${icon('check')}</span>
+      </button>
+      <button class="task-open" type="button" data-edit="${escapeHTML(task.id)}">
+        <span class="task-text">
+          <span class="task-name">${name}</span>
+          <span class="task-meta">${icon(task.category)}<span>${details.join(' • ')}</span>${isOverdue(task) ? '<span class="task-late">• Atrasada</span>' : ''}</span>
+        </span>
+        <span class="sr-only">${task.done ? 'Concluída.' : 'Pendente.'} Editar</span>
+        ${icon('right')}
+      </button>
+    </li>`;
+}
+
+const listHTML = (list, showDate = false) => `<ul>${list.map((task) => taskHTML(task, showDate)).join('')}</ul>`;
+const emptyHTML = (title, text) => `<p class="card empty"><strong>${title}</strong><span>${text}</span></p>`;
+
+function renderHome() {
+  const today = tasksOn(currentDay);
+  const done = today.filter((task) => task.done).length;
+  const percent = today.length ? Math.round((done / today.length) * 100) : 0;
+
+  $('today-date').textContent = formatDate(currentDay, { weekday: 'long', day: 'numeric', month: 'long' });
+  $('progress-count').textContent = `${done} de ${today.length}`;
+  $('progress-text').textContent = today.length && done === today.length ? 'Tudo concluído por hoje' : 'atividades concluídas';
+  $('ring-value').style.strokeDashoffset = 100 - percent;
+  $('bar-value').style.width = `${percent}%`;
+  $('bar').setAttribute('aria-valuenow', percent);
+
+  $('home-categories').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => {
+    const pending = today.filter((task) => task.category === key && !task.done).length;
+    return `<button class="category" type="button" data-category="${key}">${icon(key)}${label}<small>${plural(pending, 'pendente', 'pendentes')}</small></button>`;
+  }).join('');
+
+  const overdue = tasks.filter(isOverdue).length;
+  $('overdue').hidden = overdue === 0;
+  $('overdue-text').textContent = plural(overdue, 'tarefa atrasada', 'tarefas atrasadas');
+
+  $('home-list').innerHTML = today.length
+    ? listHTML(today)
+    : emptyHTML('Nenhuma atividade para hoje.', 'Toque em “Nova tarefa” para começar.');
+}
+
+function renderAgenda() {
+  const list = tasksOn(agendaDate);
+  $('agenda-date').value = agendaDate;
+  $('agenda-date-text').textContent = longDate(agendaDate);
+  $('agenda-weekday').textContent = weekday(agendaDate);
+  $('agenda-today').disabled = agendaDate === currentDay;
+  $('agenda-list').innerHTML = list.length
+    ? listHTML(list)
+    : emptyHTML('Nenhuma atividade nesta data.', 'Escolha outro dia ou toque em “Nova tarefa”.');
+}
+
+function renderTasks() {
+  const filters = { todas: 'Todas', ...CATEGORIES };
+  $('filters').innerHTML = Object.entries(filters).map(([key, label]) =>
+    `<button class="filter" type="button" data-filter="${key}" aria-pressed="${key === categoryFilter}">${label}</button>`).join('');
+
+  const term = normalize(searchText);
+  const visible = tasks
+    .filter((task) => categoryFilter === 'todas' || task.category === categoryFilter)
+    .filter((task) => normalize(task.name).includes(term))
+    .sort(byDateAndTime);
+  const pending = visible.filter((task) => !task.done);
+  const done = visible.filter((task) => task.done).reverse();
+
+  $('tasks-hint').hidden = visible.length === 0;
+  let html = '';
+  if (pending.length) html += `<h2 class="group-title">Pendentes (${pending.length})</h2>${listHTML(pending, true)}`;
+  if (done.length) html += `<h2 class="group-title">Concluídas (${done.length})</h2>${listHTML(done, true)}`;
+  if (!html) {
+    if (term) html = emptyHTML('Nenhuma tarefa encontrada.', 'Confira o nome digitado ou escolha outra categoria.');
+    else if (categoryFilter !== 'todas') html = emptyHTML(`Nenhuma tarefa em ${CATEGORIES[categoryFilter]}.`, 'Toque em “Nova tarefa” para adicionar.');
+    else html = emptyHTML('Você ainda não tem tarefas.', 'Toque em “Nova tarefa” para criar a primeira.');
+  }
+  $('tasks-list').innerHTML = html;
+}
+
+function renderSettings() {
+  document.querySelector(`[name="theme"][value="${readTheme()}"]`).checked = true;
+  const installed = window.matchMedia('(display-mode: standalone)').matches;
+  $('install').hidden = installed;
+  $('installed').hidden = !installed;
+}
+
+/** Atualiza a aba visível. O formulário fica de fora para não perder o que foi digitado. */
+function renderCurrent() {
+  ({ inicio: renderHome, agenda: renderAgenda, tarefas: renderTasks, ajustes: renderSettings })[route]?.();
+}
+
+/* ==================== Navegação ==================== */
+function showRoute() {
+  const [name, id] = decodeHash();
+  const isForm = name === 'nova' || name === 'editar';
+  const task = name === 'editar' ? tasks.find((item) => item.id === id) : null;
+  if ((!isForm && !TABS.includes(name)) || (name === 'editar' && !task)) {
+    location.replace('#inicio');
+    return;
+  }
+
+  const isFirst = route === null;
+  const cameFromForm = !isFirst && !TABS.includes(route);
+  if (TABS.includes(route)) {
+    scrollByTab[route] = window.scrollY;
+    previousTab = route;
+  }
+  route = name;
+
+  const screenName = isForm ? 'formulario' : name;
+  document.querySelectorAll('.screen').forEach((screen) => { screen.hidden = screen.id !== `tela-${screenName}`; });
+  $('bottom').hidden = isForm;
+  $('dock').hidden = name === 'ajustes';
+  document.querySelectorAll('.nav a').forEach((link) => {
+    if (link.hash === `#${name}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  if (isForm) {
+    $('toast').classList.remove('visible'); // não cobre o botão de salvar
+    fillForm(task);
+  } else {
+    renderCurrent();
+  }
+
+  window.scrollTo(0, cameFromForm && !isForm ? scrollByTab[name] ?? 0 : 0);
+  if (!isFirst) document.querySelector(`#tela-${screenName} h1`).focus({ preventScroll: true });
+}
+
+function decodeHash() {
+  const [name, id = ''] = (location.hash.slice(1) || 'inicio').split('/');
+  try { return [name, decodeURIComponent(id)]; } catch { return [name, '']; }
+}
+
+function closeForm() {
+  if (previousTab) history.back();
+  else location.replace('#inicio');
+}
+
+/* ==================== Formulário ==================== */
+function fillForm(task) {
+  editingId = task?.id ?? null;
+  const defaultCategory = previousTab === 'tarefas' && categoryFilter !== 'todas' ? categoryFilter : 'empresa';
+  $('form-title').textContent = task ? 'Editar tarefa' : 'Nova tarefa';
+  $('task-name').value = task?.name ?? '';
+  document.querySelector(`[name="category"][value="${task?.category ?? defaultCategory}"]`).checked = true;
+  $('task-date').value = task?.date ?? (previousTab === 'agenda' ? agendaDate : currentDay);
+  $('task-time').value = task?.time ?? '';
+  $('delete-task').hidden = !task;
+  $('save-task').disabled = false;
+  setFieldError('task-name', 'name-error', $('task-name'), false);
+  setFieldError('task-date', 'date-error', $('date-picker'), false);
+  updatePickerTexts();
+}
+
+function updatePickerTexts() {
+  const date = $('task-date').value;
+  const time = $('task-time').value;
+  $('task-date-text').textContent = !date ? 'Selecionar data'
+    : date === currentDay ? `Hoje, ${formatDate(date, { day: 'numeric', month: 'long' })}` : longDate(date);
+  $('task-date-text').classList.toggle('placeholder', !date);
+  $('task-time-text').textContent = time || 'Selecionar horário';
+  $('task-time-text').classList.toggle('placeholder', !time);
+  $('clear-time').hidden = !time;
+}
+
+function setFieldError(inputId, errorId, box, hasError) {
+  $(errorId).hidden = !hasError;
+  $(inputId).setAttribute('aria-invalid', hasError);
+  box.classList.toggle('invalid', hasError);
+}
+
+function submitForm(event) {
+  event.preventDefault();
+  if ($('save-task').disabled) return; // evita duplicar com toque duplo
+  const name = $('task-name').value.trim();
+  const date = $('task-date').value;
+  setFieldError('task-name', 'name-error', $('task-name'), !name);
+  setFieldError('task-date', 'date-error', $('date-picker'), !date);
+  if (!name || !date) {
+    $(name ? 'task-date' : 'task-name').focus();
+    return;
+  }
+
+  const existing = tasks.find((task) => task.id === editingId);
+  const task = {
+    id: editingId ?? createId(),
+    name,
+    category: document.querySelector('[name="category"]:checked').value,
+    date,
+    time: $('task-time').value.slice(0, 5),
+    done: existing?.done ?? false,
+  };
+  const nextTasks = existing ? tasks.map((item) => (item.id === task.id ? task : item)) : [...tasks, task];
+  if (!saveTasks(nextTasks)) return;
+  $('save-task').disabled = true;
+  closeForm();
+  showToast('Tarefa salva com sucesso.');
+}
+
+async function deleteTask() {
+  const task = tasks.find((item) => item.id === editingId);
+  if (!task) return;
+  const confirmed = await openDialog({
+    title: 'Excluir esta tarefa?',
+    text: `“${task.name}” será apagada e não poderá ser recuperada.`,
+    confirmLabel: 'Excluir',
+  });
+  if (!confirmed || !saveTasks(tasks.filter((item) => item.id !== task.id))) return;
+  closeForm();
+  showToast('Tarefa excluída.');
+}
+
+function toggleTask(id) {
+  const task = tasks.find((item) => item.id === id);
+  if (!task || !saveTasks(tasks.map((item) => (item === task ? { ...task, done: !task.done } : item)))) return;
+  renderCurrent();
+  document.querySelector(`.screen:not([hidden]) [data-toggle="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  showToast(task.done ? 'Tarefa reaberta.' : 'Tarefa concluída.');
+}
+
+/* ==================== Backup ==================== */
+function exportBackup() {
+  try {
+    const backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), tasks };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `focus-backup-${toISODate(new Date())}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    showToast('Backup exportado. Veja a pasta Downloads.');
+  } catch {
+    showToast('Não foi possível exportar o backup.');
+  }
+}
+
+async function importBackup(file) {
+  let backup;
+  try {
+    backup = JSON.parse(await file.text());
+    if (backup?.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION || !isValidTaskList(backup.tasks)) throw new Error('Formato inválido');
+  } catch {
+    showToast('Não foi possível importar este backup.');
+    return;
+  }
+
+  const confirmed = await openDialog({
+    title: 'Restaurar este backup?',
+    text: `O backup tem ${plural(backup.tasks.length, 'tarefa', 'tarefas')}. Ele vai substituir ${tasks.length === 1 ? 'a tarefa que está' : `as ${tasks.length} tarefas que estão`} neste aparelho.`,
+    confirmLabel: 'Restaurar backup',
+  });
+  if (!confirmed) return;
+  const restored = backup.tasks.map(({ id, name, category, date, time, done }) => ({ id, name, category, date, time, done }));
+  if (saveTasks(restored)) {
+    renderCurrent();
+    showToast('Backup restaurado com sucesso.');
+  }
+}
+
+/* ==================== Instalação ==================== */
+async function installApp() {
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = null; // o navegador só permite usar uma vez
+    try { await prompt.prompt(); return; } catch { /* mostra o passo a passo abaixo */ }
+  }
+  openDialog({
+    title: 'Como instalar no Android',
+    text: '1. Abra esta página no Chrome.\n2. Toque nos três pontinhos, no alto da tela.\n3. Toque em “Instalar aplicativo” ou “Adicionar à tela inicial”.\n4. Confirme em “Instalar”.',
+    confirmLabel: 'Entendi',
+    canCancel: false,
+  });
+}
+
+/* ==================== Eventos ==================== */
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-toggle], [data-edit], [data-category], [data-filter], [data-day], [data-close-form]');
+  if (!target) return;
+  const { toggle, edit, category, filter, day } = target.dataset;
+  if (toggle) toggleTask(toggle);
+  else if (edit) location.hash = `editar/${encodeURIComponent(edit)}`;
+  else if (category) openTaskList(category);
+  else if (filter) {
+    categoryFilter = filter;
+    renderTasks();
+    document.querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
+  } else if (day) {
+    agendaDate = day === '0' ? currentDay : addDays(agendaDate, Number(day));
+    renderAgenda();
+  } else closeForm();
+});
+
+/** Abre a lista de tarefas sem busca ativa, para nada ficar escondido. */
+function openTaskList(category) {
+  categoryFilter = category;
+  setSearchOpen(false);
+  location.hash = 'tarefas';
+}
+
+function setSearchOpen(open) {
+  $('search').hidden = !open;
+  $('search-toggle').setAttribute('aria-expanded', open);
+  if (!open) { searchText = ''; $('search').value = ''; }
+}
+
+$('overdue').addEventListener('click', () => openTaskList('todas'));
+$('see-all').addEventListener('click', (event) => { event.preventDefault(); openTaskList('todas'); });
+$('search-toggle').addEventListener('click', () => {
+  const open = $('search').hidden;
+  setSearchOpen(open);
+  renderTasks();
+  if (open) $('search').focus();
+});
+$('search').addEventListener('input', (event) => { searchText = event.target.value; renderTasks(); });
+
+$('agenda-date').addEventListener('change', (event) => {
+  if (event.target.value) agendaDate = event.target.value;
+  renderAgenda();
+});
+document.querySelectorAll('.picker input').forEach((input) => {
+  input.addEventListener('click', () => { try { input.showPicker(); } catch { /* o navegador abre sozinho */ } });
+});
+
+$('form-categories').innerHTML = Object.entries(CATEGORIES).map(([key, label]) =>
+  `<label class="choice"><input type="radio" name="category" value="${key}"><span class="category">${icon(key)}${label}</span></label>`).join('');
+$('task-form').addEventListener('submit', submitForm);
+$('task-name').addEventListener('input', () => setFieldError('task-name', 'name-error', $('task-name'), false));
+$('task-date').addEventListener('input', () => {
+  setFieldError('task-date', 'date-error', $('date-picker'), false);
+  updatePickerTexts();
+});
+$('task-time').addEventListener('input', updatePickerTexts);
+$('clear-time').addEventListener('click', () => { $('task-time').value = ''; updatePickerTexts(); $('task-time').focus(); });
+$('delete-task').addEventListener('click', deleteTask);
+
+$('dialog-confirm').addEventListener('click', () => $('dialog').close('confirm'));
+$('dialog-cancel').addEventListener('click', () => $('dialog').close(''));
+
+$('theme-options').addEventListener('change', (event) => {
+  applyTheme(event.target.value);
+  try { localStorage.setItem(THEME_KEY, event.target.value); } catch { showToast('Não foi possível salvar o tema.'); }
+});
+systemDark.addEventListener('change', () => applyTheme(readTheme()));
+
+$('export').addEventListener('click', exportBackup);
+$('import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', (event) => {
+  const [file] = event.target.files;
+  if (file) importBackup(file);
+  event.target.value = ''; // permite escolher o mesmo arquivo outra vez
+});
+
+$('install').addEventListener('click', installApp);
+window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); installPrompt = event; });
+window.addEventListener('appinstalled', () => { installPrompt = null; showToast('FOCUS instalado com sucesso.'); });
+
+window.addEventListener('hashchange', showRoute);
+
+// Mantém abas abertas em sincronia.
+window.addEventListener('storage', (event) => {
+  if (event.key === TASKS_KEY || event.key === null) loadTasks();
+  if (event.key === THEME_KEY || event.key === null) applyTheme(readTheme());
+  renderCurrent();
+});
+
+// Atualiza o "Hoje" quando o dia muda com o app aberto.
+function checkDayChange() {
+  const today = toISODate(new Date());
+  if (today === currentDay) return;
+  if (agendaDate === currentDay) agendaDate = today;
+  currentDay = today;
+  renderCurrent();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayChange(); });
+setInterval(checkDayChange, 30000);
+
+/* ==================== Início do app ==================== */
+history.scrollRestoration = 'manual';
+loadTasks();
+showRoute();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* o app funciona sem o modo offline */ }));
+}
+// No app instalado, pede ao navegador que não descarte os dados por falta de espaço.
+if (window.matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.().catch(() => {});
+</script>
+</body>
+</html>
