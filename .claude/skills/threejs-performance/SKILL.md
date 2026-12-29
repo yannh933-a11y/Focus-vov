@@ -171,3 +171,7 @@ renderer.setAnimationLoop(animate);
 - `threejs-geometry` - the full instancing, batching, merging and attribute APIs behind the draw-call cuts.
 - `threejs-materials` - which material settings compile into the shader and force a rebuild.
 - `threejs-asset-pipeline` - the gltf-transform commands that produce KTX2 textures and compressed, instanced or joined glTF files.
+
+## Nota local (WillCare)
+
+Das skills `threejs-*` citadas neste arquivo, só `threejs-materials` e `threejs-performance` estão instaladas neste repositório.

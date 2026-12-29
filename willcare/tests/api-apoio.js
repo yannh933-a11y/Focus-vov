@@ -70,6 +70,24 @@ export async function redisFalso() {
       if (ex >= 0) expira.set(c, Date.now() + Number(opcoes[ex + 1]) * 1000);
       return 'OK';
     },
+    SADD: (c, membro) => {
+      if (!vivo(c)) dados.set(c, new Set());
+      return dados.get(c).has(membro) ? 0 : (dados.get(c).add(membro), 1);
+    },
+    SREM: (c, membro) => (vivo(c)?.delete(membro) ? 1 : 0),
+    SCARD: (c) => vivo(c)?.size ?? 0,
+    EXPIRE: (c, segundos, opcao) => {
+      if (!vivo(c) || (opcao === 'NX' && expira.has(c))) return 0;
+      expira.set(c, Date.now() + Number(segundos) * 1000);
+      return 1;
+    },
+    // O único script do projeto (corrigir pedido). O script em si é provado contra o Redis real.
+    EVAL: (script, n, pedidos, situacoes, protocolo, novo) => {
+      const s = hash(situacoes).get(protocolo);
+      if (!hash(pedidos).has(protocolo) || (s && JSON.parse(s).status !== 'novo')) return 0;
+      hash(pedidos).set(protocolo, novo);
+      return 1;
+    },
     INCR: (c) => { const n = Number(vivo(c) ?? 0) + 1; dados.set(c, String(n)); return n; },
     DEL: (c) => { expira.delete(c); return dados.delete(c) ? 1 : 0; },
   };
@@ -77,6 +95,8 @@ export async function redisFalso() {
     const f = comandos[String(nome).toUpperCase()];
     if (!f) return { error: `ERR comando desconhecido ${nome}` };
     estado.comandos.push([nome, ...args]);
+    if (estado.falharAntes === nome) { estado.falharAntes = null; return { error: 'ERR falha simulada' }; }
+    if (estado.falharDepois === nome) { estado.falharDepois = null; f(...args); return { error: 'ERR falha simulada' }; }
     return { result: f(...args) };
   };
   const servidor = createServer(async (req, res) => {

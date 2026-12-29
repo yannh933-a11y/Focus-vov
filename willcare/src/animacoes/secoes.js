@@ -12,12 +12,15 @@ const visivel = (elemento) => elemento.getClientRects().length > 0;
    o desenho começa na borda visível. Os valores são funções para refazer a conta ao redimensionar. */
 function traco(caminho) {
   const total = caminho.getTotalLength();
+  // Percorrer o caminho é caro: guarda os pontos e, ao redimensionar, só refaz a projeção na tela.
+  const pontos = [];
   const inicioVisivel = () => {
     const matriz = caminho.getScreenCTM();
     const largura = document.documentElement.clientWidth;
     if (!matriz) return 0;
-    for (let d = 0; d < total; d += 20) {
-      const { x } = caminho.getPointAtLength(d).matrixTransform(matriz);
+    for (let i = 0, d = 0; d < total; i += 1, d += 20) {
+      pontos[i] ??= caminho.getPointAtLength(d);
+      const { x } = pontos[i].matrixTransform(matriz);
       if (x > -20 && x < largura + 20) return d;
     }
     return 0;

@@ -10,7 +10,15 @@ export function linkWhatsApp(texto = '', numero = EMPRESA.whatsapp) {
   return limpo ? `${endereco}?text=${encodeURIComponent(limpo)}` : endereco;
 }
 
-export function mensagemSolicitacao(valor, protocolo) {
+// Com protocolo: pedido registrado. Sem protocolo: não registrado.
+// Com { semConfirmacao: true }: o envio saiu, mas a resposta se perdeu e não sabemos se registrou.
+export function mensagemSolicitacao(valor, protocolo, { semConfirmacao = false } = {}) {
+  let fecho = 'Meu pedido ainda não foi registrado no site. Podem registrar e me enviar o termo de adesão?';
+  if (protocolo) fecho = 'Aguardo o termo de adesão para ler e assinar.';
+  else if (semConfirmacao) {
+    fecho = 'Enviei meu pedido pelo site, mas não recebi a confirmação. Podem conferir se ele chegou e me enviar o termo de adesão?';
+  }
+
   const linhas = [
     ['Protocolo', protocolo],
     ['Para quem', nomeDe(PERFIS, valor.perfil)],
@@ -27,8 +35,6 @@ export function mensagemSolicitacao(valor, protocolo) {
   return [
     `Olá, ${EMPRESA.nome}! Quero contratar.`,
     linhas.join('\n'),
-    protocolo
-      ? 'Aguardo o termo de adesão para ler e assinar.'
-      : 'Meu pedido ainda não foi registrado no site. Podem registrar e me enviar o termo de adesão?',
+    fecho,
   ].join('\n\n');
 }

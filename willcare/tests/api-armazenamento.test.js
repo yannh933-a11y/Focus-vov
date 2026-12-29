@@ -1,7 +1,8 @@
 import { test, describe, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { fork } from 'node:child_process';
-import { stat, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GET, POST } from '../api/solicitacoes.js';
 import { GET as saude } from '../api/saude.js';
@@ -29,9 +30,22 @@ describe('Redis REST', () => {
   test('contadores de limite sempre nascem com expiração', async () => {
     definirAmbiente({ KV_REST_API_URL: redis.url, KV_REST_API_TOKEN: 'segredo-redis' });
     await enviar();
-    const contadores = [...redis.dados.keys()].filter((c) => typeof redis.dados.get(c) === 'string');
+    const contadores = [...redis.dados.keys()].filter((c) => c.includes(':limite:'));
     assert.ok(contadores.length > 0);
     for (const c of contadores) assert.ok(redis.expira.get(c) > Date.now(), c);
+  });
+
+  test('gravação que falha no meio não prende o envio: repetir registra um pedido só', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    definirAmbiente({ KV_REST_API_URL: redis.url, KV_REST_API_TOKEN: 'segredo-redis' });
+    for (const [quando, repeticao] of [['falharAntes', 201], ['falharDepois', 200]]) {
+      const envio = randomUUID();
+      const antes = redis.dados.get('willcare:pedidos')?.size ?? 0;
+      redis[quando] = 'HSETNX';
+      assert.equal((await enviar({ envio })).status, 503, quando);
+      assert.equal((await enviar({ envio })).status, repeticao, quando);
+      assert.equal(redis.dados.get('willcare:pedidos').size, antes + 1, quando);
+    }
   });
 
   for (const [modo, codigo] of [
@@ -120,6 +134,18 @@ describe('armazenamento em arquivo', () => {
         .on('error', falha).on('exit', (c) => (c === 0 ? ok() : falha(new Error(`saiu com ${c}`))));
     })));
     assert.equal((await obterArmazenamento().listar()).length, antes + 60);
+  });
+
+  test('processo que morreu segurando a trava não bloqueia o pedido para sempre', async () => {
+    const a = obterArmazenamento();
+    const protocolo = 'WC-2026-TTTTTT';
+    await a.criar(item(protocolo));
+    const trava = join(temp.pasta, 'travas', protocolo);
+    await mkdir(join(temp.pasta, 'travas'), { recursive: true });
+    await writeFile(trava, '');
+    const antigo = new Date(Date.now() - 60_000);
+    await utimes(trava, antigo, antigo);
+    assert.equal(await a.excluir(protocolo), true);
   });
 
   test('arquivos só podem ser lidos pelo dono', { skip: process.platform === 'win32' }, async () => {

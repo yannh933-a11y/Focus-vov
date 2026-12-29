@@ -4,6 +4,15 @@ const falha = (motivo) => Object.assign(new Error('Redis indisponível'), { code
 const PEDIDOS = 'willcare:pedidos'; // hash protocolo -> pedido em JSON
 const SITUACOES = 'willcare:situacoes'; // hash protocolo -> { status, atualizadoEm } em JSON
 
+// Troca os dados de um pedido só se ele ainda existe e continua "novo", sem brecha entre conferir e gravar:
+// uma correção atrasada nunca recria um pedido excluído nem altera um que a equipe já assumiu.
+const CORRIGIR = `
+local situacao = redis.call('HGET', KEYS[2], ARGV[1])
+if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 0 then return 0 end
+if situacao and not string.find(situacao, '"status":"novo"', 1, true) then return 0 end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+return 1`;
+
 export function criarArmazenamentoRedis({ url, token, tempoLimite }) {
   const base = url.replace(/\/+$/, '');
 
@@ -34,6 +43,13 @@ export function criarArmazenamentoRedis({ url, token, tempoLimite }) {
 
   return {
     criar: async (item) => (await comando('HSETNX', PEDIDOS, item.protocolo, JSON.stringify(item))) === 1,
+
+    async obter(protocolo) {
+      const pedido = await comando('HGET', PEDIDOS, protocolo);
+      return pedido && JSON.parse(pedido);
+    },
+
+    corrigir: async (protocolo, item) => (await comando('EVAL', CORRIGIR, 2, PEDIDOS, SITUACOES, protocolo, JSON.stringify(item))) === 1,
 
     async listar() {
       // Em páginas, para não passar do tamanho máximo de resposta do serviço.
@@ -72,6 +88,14 @@ export function criarArmazenamentoRedis({ url, token, tempoLimite }) {
     },
 
     async zerar(chave) { await comando('DEL', `willcare:limite:${chave}`); },
+
+    async reservar(chave, membro, segundos, maximo) {
+      const c = `willcare:limite:${chave}`;
+      const [novo, , total] = await transacao(['SADD', c, membro], ['EXPIRE', c, segundos, 'NX'], ['SCARD', c]);
+      if (total <= maximo) return true;
+      if (novo) await comando('SREM', c, membro); // recusado não ocupa lugar, e o conjunto não cresce sem fim
+      return false;
+    },
 
     async verificar() { await comando('PING'); },
   };

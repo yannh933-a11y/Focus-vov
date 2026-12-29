@@ -6,6 +6,7 @@ import { AVISO_LEGAL, BENEFICIOS, EMPRESA, PERFIS } from '../../../shared/catalo
 import { LIMITES, UFS } from '../../../shared/validacao.js';
 import { linkWhatsApp } from '../../../shared/whatsapp.js';
 import { SEM_PRECO, contar, precoMensal } from '../texto.js';
+import { conferirPrecos } from './precos.js';
 
 const ESTADOS = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal',
@@ -179,5 +180,6 @@ export function montarPagina(html, pagina) {
 
 export const paginasWillCare = () => ({
   name: 'willcare-paginas',
+  configResolved: () => conferirPrecos(), // vale para `npm run build` e `npm run dev`
   transformIndexHtml: { order: 'pre', handler: (html, { path }) => montarPagina(html, path) },
 });

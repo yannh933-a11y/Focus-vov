@@ -1,5 +1,5 @@
 // Protocolo e planilha dos pedidos.
-import { randomInt } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { BENEFICIOS, PERFIS } from '../../shared/catalogo.js';
 import { STATUS, formatarWhatsApp } from '../../shared/validacao.js';
 
@@ -7,9 +7,30 @@ import { STATUS, formatarWhatsApp } from '../../shared/validacao.js';
 const ALFABETO = '23456789ACDEFGHJKMNPQRTUVWXY';
 const FUSO = 'America/Sao_Paulo';
 
-export function gerarProtocolo(data = new Date()) {
-  const ano = new Intl.DateTimeFormat('en-US', { timeZone: FUSO, year: 'numeric' }).format(data);
-  return `WC-${ano}-${Array.from({ length: 6 }, () => ALFABETO[randomInt(ALFABETO.length)]).join('')}`;
+const anoDe = (instante) => new Intl.DateTimeFormat('en-US', { timeZone: FUSO, year: 'numeric' }).format(instante);
+const resumo = (texto) => createHash('sha256').update(texto).digest();
+
+// Guardada no pedido para reconhecer a repetição do mesmo envio. Some junto com ele na exclusão.
+export const marcaDoEnvio = (envio) => resumo(`marca:${envio}`).toString('hex').slice(0, 32);
+export const semMarca = ({ marca, ...item }) => item;
+
+// O protocolo nasce do envio, um UUID sorteado que só aquele navegador conhece. O mesmo envio dá sempre o mesmo
+// protocolo, então a gravação exclusiva do pedido já impede duplicatas, sem outra chave para guardar ou expirar.
+// Se dois envios diferentes caírem no mesmo protocolo, a próxima opção resolve. `podeCriar` é falso para o ano
+// anterior, consultado só para achar um pedido feito pouco antes da virada.
+export function* protocolosDoEnvio(envio, agora = Date.now()) {
+  const ano = anoDe(agora);
+  const anoAntes = anoDe(agora - 24 * 60 * 60 * 1000);
+  for (let opcao = 0; opcao < 5; opcao += 1) {
+    let numero = resumo(`protocolo:${opcao}:${envio}`).readUIntBE(0, 6); // 2^48, folga ampla sobre 28^6
+    let codigo = '';
+    while (codigo.length < 6) {
+      codigo += ALFABETO[numero % ALFABETO.length];
+      numero = Math.floor(numero / ALFABETO.length);
+    }
+    if (anoAntes !== ano) yield { protocolo: `WC-${anoAntes}-${codigo}`, podeCriar: false };
+    yield { protocolo: `WC-${ano}-${codigo}`, podeCriar: true };
+  }
 }
 
 export const protocoloValido = (texto) => typeof texto === 'string' && /^WC-\d{4}-[2-9A-Z]{6}$/.test(texto);

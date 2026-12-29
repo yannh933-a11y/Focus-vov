@@ -2,7 +2,7 @@
 import { BENEFICIOS, PERFIS } from '../../shared/catalogo.js';
 import { formatarWhatsApp, normalizarWhatsApp, validarSolicitacao } from '../../shared/validacao.js';
 import { linkWhatsApp, mensagemSolicitacao } from '../../shared/whatsapp.js';
-import { enviarPedido } from './envio.js';
+import { enviarPedido, novoEnvio } from './envio.js';
 import { $, $$, COMPUTADOR, avisar, criar } from './pagina.js';
 import { SEM_PRECO, precoMensal } from './texto.js';
 
@@ -30,6 +30,8 @@ export function iniciarPedido() {
   let enviando = false;
   let escolheuBeneficios = false; // a pessoa já mexeu nas caixas: os atalhos não mudam mais nada
   let mexeu = false;
+  let envio = novoEnvio(); // código deste pedido: repetir, mesmo com dados corrigidos, não cria outro no servidor
+  let semConfirmacao = false; // algum envio deste pedido ficou sem resposta: ele pode ter sido gravado
 
   $('[data-sem-formulario]').hidden = true;
   $('[data-pedido]').hidden = false;
@@ -162,26 +164,34 @@ export function iniciarPedido() {
   }
 
   // ---------- Envio ----------
-  const linkDoPedido = (valor) => criar('a', {
-    className: 'botao botao-principal', href: linkWhatsApp(mensagemSolicitacao(valor)), target: '_blank', rel: 'noopener',
+  const linkDoPedido = (valor, tipo) => criar('a', {
+    className: `botao ${tipo}`, href: linkWhatsApp(mensagemSolicitacao(valor, undefined, { semConfirmacao })), target: '_blank', rel: 'noopener',
   }, 'Enviar pelo WhatsApp', criar('span', { className: 'so-leitor' }, ' (abre em outra aba)'));
 
   function mostrarFalha(motivo, valor, erroGeral) {
-    const texto = {
+    if (motivo === 'semResposta') semConfirmacao = true;
+    const textos = {
       limite: 'Recebemos muitos envios seguidos deste aparelho. Aguarde 10 minutos e envie de novo ou continue pelo WhatsApp, a mensagem já está pronta.',
       semConexao: 'Sem conexão com a internet. Suas respostas continuam aqui; tente de novo quando a conexão voltar ou envie pelo WhatsApp.',
-      semResposta: 'O site não recebeu a confirmação do registro. Suas respostas continuam aqui: tente de novo ou envie o mesmo pedido pelo WhatsApp, a mensagem já está pronta.',
       semRegistro: 'O site não conseguiu guardar os dados agora. Envie o mesmo pedido pelo WhatsApp, a mensagem já está pronta.',
+      semResposta: 'A resposta do site não chegou, e o pedido pode ou não ter sido registrado. Tente de novo: repetir não cria outro pedido. Se preferir, a WillCare confere pelo WhatsApp, a mensagem já está pronta.',
       recusado: erroGeral,
-    }[motivo];
-    const acoes = criar('div', { className: 'acoes' }, linkDoPedido(valor));
-    if (motivo === 'semConexao' || motivo === 'semResposta') {
-      const denovo = criar('button', { type: 'button', className: 'botao botao-secundario' }, 'Tentar de novo');
+    };
+    const paragrafos = [textos[motivo]];
+    if (semConfirmacao && motivo !== 'semResposta') paragrafos.push('Um envio anterior ficou sem resposta e pode ter sido registrado. A WillCare confere pelo WhatsApp.');
+
+    const repetir = motivo === 'semConexao' || motivo === 'semResposta';
+    const acoes = criar('div', { className: 'acoes' });
+    if (repetir) {
+      const denovo = criar('button', { type: 'button', className: 'botao botao-principal' }, 'Tentar de novo');
       denovo.addEventListener('click', () => enviar());
       acoes.append(denovo);
     }
+    acoes.append(linkDoPedido(valor, repetir ? 'botao-secundario' : 'botao-principal'));
     falha.replaceChildren(
-      criar('p', { className: 'falha-titulo' }, 'Seu pedido ainda não foi registrado'), criar('p', {}, texto), acoes,
+      criar('p', { className: 'falha-titulo' }, semConfirmacao ? 'Não conseguimos confirmar o seu pedido' : 'Seu pedido ainda não foi registrado'),
+      ...paragrafos.map((texto) => criar('p', {}, texto)),
+      acoes,
     );
     falha.scrollIntoView({ block: 'nearest' });
     avisar('layout');
@@ -210,7 +220,7 @@ export function iniciarPedido() {
     botaoEnviar.style.minWidth = `${botaoEnviar.offsetWidth}px`;
     botaoEnviar.setAttribute('aria-disabled', 'true');
     botaoEnviar.textContent = 'Enviando…';
-    const resposta = await enviarPedido(dados);
+    const resposta = await enviarPedido({ ...dados, envio });
     botaoEnviar.removeAttribute('aria-disabled');
     botaoEnviar.textContent = 'Enviar pedido';
     enviando = false;
@@ -223,6 +233,8 @@ export function iniciarPedido() {
 
   function recomecar() {
     formulario.reset();
+    envio = novoEnvio();
+    semConfirmacao = false;
     escolheuBeneficios = false;
     mexeu = false;
     recado.textContent = '';

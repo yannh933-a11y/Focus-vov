@@ -15,7 +15,7 @@ Escolhi C porque o cliente pediu duas coisas ao mesmo tempo: estilo Unimed (acha
 ## 2. Princípios
 
 1. **A ousadia fica no emblema.** Nada mais no site tem 3D, brilho ou textura.
-2. **A fita só aparece três vezes:** no emblema, no W dos quatro passos e na confirmação do pedido. Não usar fita como enfeite em outra seção.
+2. **A fita aparece em cinco lugares, sempre formando algo:** o emblema, a cápsula da Farmácia, o ingresso de Vantagens, o W dos quatro passos e a confirmação do pedido. Nunca solta, como enfeite, em outra seção.
 3. **Alinhamento à esquerda** em tudo. Única exceção: o texto dentro do anel de 24 horas.
 4. **Fios em vez de caixas.** Listas se separam por linha de 1px, não por cartão. A única superfície com sombra é a folha do formulário.
 5. **Dourado significa ação ou marca.** Em fundo claro, dourado sólido só em preenchimento; texto usa `--cor-bronze`.
@@ -424,6 +424,8 @@ Regra: conteúdo visível por padrão. A animação parte do estado final em CSS
 | `folha-acesso` | Folha branca | Sobe 48px presa à rolagem inicial | Nenhum | A pergunta vem ao encontro da pessoa |
 | `anel-24h` | Telemedicina | O anel se fecha como mostrador durante a rolagem, do losango ao losango | Desenha uma vez, 1s | O dia inteiro coberto |
 | `tabela-farmacia` | Farmácia | Os fios das linhas crescem da esquerda, 60ms entre eles | Nenhum | Dar leitura à tabela |
+| `capsula` | Farmácia | A fita entra pela direita, contorna meia cápsula, e a outra metade se enche com a rolagem | Pequena e parada | A fita do logo vira o remédio |
+| `ingresso` | Vantagens | A fita contorna um ingresso grande e termina em folha | Só um ramo curto e parado | O clube como algo que se tem na mão |
 | `frase-vantagens` | Vantagens | Palavras passam de cinza (`--texto-suave-no-claro`, ainda legível) para texto pleno com a rolagem | Nenhum | Ler a lista como conversa |
 | `funeraria` | Funerária | **Nenhum movimento.** O gancho existe para deixar isso explícito | Nenhum | Respeito |
 | `filtro-coberturas` | Coberturas | Itens mudam de lugar em 220ms ao filtrar | Só opacidade, 120ms | Mostrar o que mudou |

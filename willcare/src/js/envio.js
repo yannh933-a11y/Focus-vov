@@ -1,9 +1,21 @@
 // Conversa com a API e traduz cada resposta em uma situação que a tela sabe explicar.
-// Só um 201 com protocolo conta como registrado; página de erro em HTML ou resposta estranha, não.
+// Só conta como registrado o que veio com protocolo, e como não registrado o que a API negou com um código.
+// Qualquer outra coisa (queda, demora, página de erro em HTML) fica sem confirmação.
 const ROTA = '/api/solicitacoes';
 const TEMPO_LIMITE = 20_000;
 
+// UUID v4. crypto.randomUUID só existe em endereço seguro (https ou localhost).
+export function novoEnvio() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hexa = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return hexa.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 export async function enviarPedido(dados) {
+  const semRede = navigator.onLine === false; // antes de enviar: se já não havia internet, nada saiu daqui
   let resposta;
   let corpo;
   try {
@@ -13,21 +25,17 @@ export async function enviarPedido(dados) {
       body: JSON.stringify(dados),
       signal: AbortSignal.timeout(TEMPO_LIMITE),
     });
+    corpo = await resposta.json().catch(() => null);
   } catch {
-    return { tipo: navigator.onLine === false ? 'semConexao' : 'semResposta' };
-  }
-  try {
-    corpo = await resposta.json();
-  } catch {
-    corpo = null;
+    return { tipo: semRede ? 'semConexao' : 'semResposta' };
   }
 
-  if (resposta.status === 201) {
-    return corpo?.protocolo && corpo.whatsappUrl?.startsWith('https://wa.me/')
-      ? { tipo: 'registrado', protocolo: corpo.protocolo, whatsappUrl: corpo.whatsappUrl }
-      : { tipo: 'semResposta' };
+  // 200 é a repetição de um envio que já tinha sido gravado.
+  if (resposta.ok && corpo?.protocolo && corpo.whatsappUrl?.startsWith('https://wa.me/')) {
+    return { tipo: 'registrado', protocolo: corpo.protocolo, whatsappUrl: corpo.whatsappUrl };
   }
   if (resposta.status === 422 && corpo?.erros) return { tipo: 'invalido', erros: corpo.erros };
   if (resposta.status === 429) return { tipo: 'limite' };
-  return { tipo: 'semRegistro' };
+  if (!resposta.ok && resposta.status !== 500 && corpo?.codigo) return { tipo: 'semRegistro' };
+  return { tipo: 'semResposta' };
 }

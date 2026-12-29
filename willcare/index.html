@@ -27,7 +27,7 @@
         <div class="abertura-emblema" data-emblema aria-hidden="true">{{emblema}}</div>
         <div class="abertura-texto">
           <h1 id="titulo-abertura" data-anima="abertura-titulo"><span data-linha><span>Médico, farmácia</span></span> <span data-linha><span>e&nbsp;amparo para</span></span> <span data-linha><span>toda&nbsp;a&nbsp;família.</span></span></h1>
-          <p class="apoio">A WillCare reúne telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária. Para você, sua família ou sua empresa, em todo o Brasil.</p>
+          <p class="apoio">A WillCare reúne telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária. Para você, sua família ou sua empresa, em todo o Brasil e sem limite de idade para aderir.</p>
           <div class="acoes" data-acoes-abertura>
             <a class="botao botao-principal" href="#contratar">Contratar</a>
             {{whatsapp:geral|Falar no WhatsApp|botao botao-secundario}}
@@ -124,6 +124,7 @@
               <li><a class="link" href="#coberturas" data-filtrar="funeraria">Ver as coberturas<span class="so-leitor">: Assistência funerária</span></a></li>
               <li>{{whatsapp:funeraria|Falar com a WillCare no WhatsApp}}</li>
             </ul>
+            <p>A WillCare atende no WhatsApp {{horario}}. Limites e carências seguem o termo de adesão.</p>
           </div>
         </div>
       </article>
@@ -146,7 +147,7 @@
         <div class="coberturas-lista" data-anima="filtro-coberturas">{{coberturas}}
           <div class="vazio" data-vazio hidden>
             <p class="vazio-titulo" data-vazio-titulo></p>
-            <p>Tente uma palavra mais curta ou pergunte para a gente no WhatsApp.</p>
+            <p data-vazio-texto></p>
             <div class="acoes">
               <button type="button" class="botao botao-principal" data-ver-todas hidden></button>
               <button type="button" class="botao botao-secundario" data-limpar>Limpar busca</button>

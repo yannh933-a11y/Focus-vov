@@ -32,6 +32,16 @@ test('pedido completo é aceito e sai normalizado', () => {
   });
 });
 
+test('envio: UUID v4 sai em valor; ausente ou malformado não aparece nem atrapalha', () => {
+  const envio = '9f1c2e4a-7b3d-4c5e-8f60-1a2b3c4d5e6f';
+  assert.equal(validarSolicitacao({ ...base(), envio: envio.toUpperCase() }).valor.envio, envio);
+  for (const ruim of [undefined, '', 'abc', 5, null, [envio], `${envio}x`, '9f1c2e4a-7b3d-1c5e-8f60-1a2b3c4d5e6f']) {
+    const r = validarSolicitacao({ ...base(), envio: ruim });
+    assert.equal(r.ok, true);
+    assert.ok(!('envio' in r.valor), String(ruim));
+  }
+});
+
 describe('WhatsApp', () => {
   for (const [entrada, esperado] of [
     ['31971264856', '5531971264856'],

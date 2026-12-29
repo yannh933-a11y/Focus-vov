@@ -30,10 +30,10 @@ function acharPlaywright() {
   throw new Error('Playwright não encontrado. Veja no começo de tests/ponta-a-ponta.mjs como indicar ou instalar.');
 }
 
-let temp; let servidor; let navegador; let base;
+let temp; let servidor; let chromium; let base;
 
 before(async () => {
-  const { chromium } = acharPlaywright();
+  ({ chromium } = acharPlaywright());
   temp = await mkdtemp(join(tmpdir(), 'willcare-e2e-'));
   // O ambiente de quem roda o teste não pode levar pedidos de mentira para o banco de verdade.
   for (const nome of ['KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'VERCEL', 'NODE_ENV', 'SITE_ORIGENS', 'CONFIAR_PROXY']) delete process.env[nome];
@@ -46,20 +46,21 @@ before(async () => {
   servidor = criarServidor({ pasta });
   await new Promise((ok, falha) => servidor.once('error', falha).listen(Number(process.env.E2E_PORTA) || 0, '127.0.0.1', ok));
   base = `http://127.0.0.1:${servidor.address().port}`;
-  navegador = await chromium.launch();
 }, { timeout: 60_000 });
 
 after(async () => {
-  await navegador?.close();
   servidor?.closeAllConnections();
   if (servidor) await new Promise((ok) => servidor.close(ok));
   if (temp) await rm(temp, { recursive: true, force: true });
 });
 
-// Cada caso tem o seu navegador isolado. Erro no console, exceção ou arquivo que não carrega reprova o caso.
+// Cada caso tem o seu próprio navegador. Sem placa de vídeo, o Chromium leva até 15 s para desmontar o emblema 3D
+// quando a página é trocada ou fechada, e isso para também as outras abas do mesmo navegador.
+// Erro no console, exceção ou arquivo que não carrega reprova o caso.
 function caso(nome, opcoes, roteiro) {
   test(nome, { timeout: 60_000 }, async () => {
     const { caminho = '/', esperados = [], ...contexto } = opcoes;
+    const navegador = await chromium.launch();
     const aba = await navegador.newContext({ locale: 'pt-BR', ...contexto });
     const page = await aba.newPage();
     page.setDefaultTimeout(15_000);
@@ -76,7 +77,7 @@ function caso(nome, opcoes, roteiro) {
       await roteiro(page, aba);
       assert.deepEqual(erros, []);
     } finally {
-      await aba.close();
+      await navegador.close();
     }
   });
 }
@@ -96,21 +97,22 @@ async function preencherDados(page, dados) {
   if (dados.vidas) await page.locator('#vidas').fill(dados.vidas);
 }
 
-async function chegarNaConferencia(page) {
+async function chegarNaConferencia(page, nome) {
   await page.getByRole('radio', { name: 'Para mim' }).check();
   await continuar(page, 1);
   await etapa(page, 2).getByRole('checkbox', { name: /^Farmácia/ }).check();
   await continuar(page, 2);
-  await preencherDados(page, { nome: 'Rita Teste', whatsapp: '31912345678', cidade: 'Betim', uf: 'MG' });
+  await preencherDados(page, { nome, whatsapp: '31912345678', cidade: 'Betim', uf: 'MG' });
   await continuar(page, 3);
   await page.locator('#consentimento').check();
 }
 
-async function pedidoGravado(protocolo) {
+async function pedidosGravados() {
   const r = await fetch(`${base}/api/solicitacoes`, { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } });
   assert.equal(r.status, 200);
-  return (await r.json()).itens.find((i) => i.protocolo === protocolo);
+  return (await r.json()).itens;
 }
+const pedidoGravado = async (protocolo) => (await pedidosGravados()).find((i) => i.protocolo === protocolo);
 
 describe('site da WillCare', { concurrency: 4 }, () => {
   caso('família, no celular: do erro de preenchimento ao protocolo', CELULAR, async (page) => {
@@ -169,8 +171,10 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     const cartao = painel.locator('.pedido', { hasText: protocolo });
     await cartao.waitFor();
     assert.match(await cartao.textContent(), /Padaria de Teste/);
-    await cartao.getByLabel('Status').selectOption('termo_enviado');
-    await painel.waitForFunction(() => document.querySelector('#aviso').textContent.trim());
+    await Promise.all([
+      painel.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok()),
+      cartao.getByLabel('Status').selectOption('termo_enviado'),
+    ]);
     assert.equal((await pedidoGravado(protocolo)).status, 'termo_enviado');
 
     await page.getByRole('button', { name: 'Fazer outro pedido' }).click();
@@ -178,31 +182,58 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     assert.equal(await page.locator('#nome').inputValue(), '');
   });
 
-  caso('API fora do ar: nada finge ter sido registrado e o pedido segue pelo WhatsApp', { ...CELULAR, esperados: [/ERR_FAILED/, /falhou: .*\/api\//, /503/] }, async (page) => {
-    await chegarNaConferencia(page);
+  const SEM_API = [/ERR_FAILED/, /falhou: .*\/api\//, /503/];
+  caso('API fora do ar: nada finge ter sido registrado e o pedido segue pelo WhatsApp', { ...CELULAR, esperados: SEM_API }, async (page) => {
+    await chegarNaConferencia(page, 'Rita Teste');
     const enviar = page.getByRole('button', { name: 'Enviar pedido' });
     const falha = page.locator('[data-falha]');
+    const mensagem = () => mensagemDe(falha.getByRole('link', { name: 'Enviar pelo WhatsApp' }));
 
-    await page.route(PEDIDO, (rota) => rota.abort());
-    await enviar.click();
-    await falha.getByText('Seu pedido ainda não foi registrado').waitFor();
-    await falha.getByRole('button', { name: 'Tentar de novo' }).waitFor();
-
-    await page.unroute(PEDIDO);
+    // O servidor responde que não guardou: o site pode afirmar que não há registro.
     await page.route(PEDIDO, (rota) => rota.fulfill({ status: 503, json: { codigo: 'armazenamento_indisponivel', whatsappUrl: 'https://wa.me/5531971264856' } }));
     await enviar.click();
-    await falha.getByText('O site não conseguiu guardar os dados agora').waitFor();
-    const mensagem = await mensagemDe(falha.getByRole('link', { name: 'Enviar pelo WhatsApp' }));
-    assert.match(mensagem, /ainda não foi registrado/);
-    assert.match(mensagem, /Rita Teste/);
+    await falha.getByText('Seu pedido ainda não foi registrado').waitFor();
+    assert.match(await mensagem(), /ainda não foi registrado/);
+    assert.match(await mensagem(), /Rita Teste/);
+
+    // A conexão cai: ninguém sabe se gravou, e o site não afirma nem uma coisa nem outra.
+    await page.unroute(PEDIDO);
+    await page.route(PEDIDO, (rota) => rota.abort());
+    await enviar.click();
+    await falha.getByText('Não conseguimos confirmar o seu pedido').waitFor();
+    assert.match(await mensagem(), /não recebi a confirmação/);
+    assert.doesNotMatch(await mensagem(), /ainda não foi registrado/);
     assert.ok(await page.locator('[data-confirmacao]').isHidden());
 
     await page.unroute(PEDIDO);
-    await enviar.click();
+    await falha.getByRole('button', { name: 'Tentar de novo' }).click();
     await page.getByRole('heading', { name: 'Pedido registrado' }).waitFor();
   });
 
-  caso('coberturas: filtro, endereço compartilhável e busca sem acento', COMPUTADOR, async (page) => {
+  caso('resposta perdida depois de gravar: repetir devolve o mesmo protocolo e não duplica o pedido', { ...CELULAR, esperados: SEM_API }, async (page) => {
+    const nome = 'Lia Resposta Perdida';
+    await chegarNaConferencia(page, nome);
+    let primeira;
+    await page.route(PEDIDO, async (rota) => {
+      const resposta = await rota.fetch(); // chega ao servidor e grava…
+      primeira = { status: resposta.status(), ...(await resposta.json()) };
+      await rota.abort(); // …mas a pessoa não recebe
+    });
+    await page.getByRole('button', { name: 'Enviar pedido' }).click();
+    const falha = page.locator('[data-falha]');
+    await falha.getByText('Não conseguimos confirmar o seu pedido').waitFor();
+    assert.equal(primeira.status, 201);
+    assert.ok(await pedidoGravado(primeira.protocolo), 'o primeiro envio foi gravado');
+
+    await page.unroute(PEDIDO);
+    const [segunda] = await Promise.all([page.waitForResponse(PEDIDO), falha.getByRole('button', { name: 'Tentar de novo' }).click()]);
+    assert.equal(segunda.status(), 200);
+    await page.getByRole('heading', { name: 'Pedido registrado' }).waitFor();
+    assert.equal(await texto(page.locator('[data-protocolo]')), primeira.protocolo);
+    assert.equal((await pedidosGravados()).filter((i) => i.nome === nome).length, 1);
+  });
+
+  caso('coberturas: filtro, endereço compartilhável e busca sem acento', COMPUTADOR, async (page, aba) => {
     const visiveis = page.locator(`${COBERTURA}:visible`);
     const resultado = page.locator('[data-resultado]');
     const busca = page.getByLabel('Buscar cobertura');
@@ -212,8 +243,10 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     await page.locator('.filtro', { hasText: funeraria.nome }).click();
     assert.equal(await visiveis.count(), funeraria.coberturas.length);
     assert.match(page.url(), /[?&]coberturas=funeraria/);
-    await page.reload();
-    assert.equal(await visiveis.count(), funeraria.coberturas.length, 'o filtro volta pelo endereço');
+    const compartilhada = await aba.newPage();
+    await compartilhada.goto(page.url());
+    assert.equal(await compartilhada.locator(`${COBERTURA}:visible`).count(), funeraria.coberturas.length, 'o filtro volta pelo endereço');
+    await compartilhada.close();
 
     await page.locator('.filtro', { hasText: 'Todas' }).click();
     await busca.fill('cremacao');
@@ -268,8 +301,15 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     });
     return { rolagem: document.documentElement.scrollWidth - largura, fora: fora.map((e) => e.outerHTML.slice(0, 120)) };
   });
+  // Cada endereço abre em um navegador próprio, em vez de sair da página inicial: ver a nota em caso().
   for (const width of [320, 390, 768, 1440]) {
-    caso(`sem rolagem lateral em ${width}px`, { viewport: { width, height: 800 }, isMobile: width < 1024, hasTouch: width < 1024 }, async (page) => {
+    const tela = { viewport: { width, height: 800 }, isMobile: width < 1024, hasTouch: width < 1024 };
+    for (const caminho of ['/privacidade.html', '/painel.html', '/404.html']) {
+      caso(`sem rolagem lateral em ${width}px: ${caminho}`, { ...tela, caminho }, async (page) => {
+        assert.deepEqual(await sobras(page), { rolagem: 0, fora: [] });
+      });
+    }
+    caso(`sem rolagem lateral em ${width}px: página inicial e formulário`, tela, async (page) => {
       const conferir = async (onde) => assert.deepEqual(await sobras(page), { rolagem: 0, fora: [] }, onde);
       await conferir('página inicial');
       // Rola até o fim, para as animações das seções também entrarem na conta.
@@ -287,10 +327,6 @@ describe('site da WillCare', { concurrency: 4 }, () => {
       await preencherDados(page, { nome: 'Nome-Comprido-Sem-Espaço-Nenhum-Para-Quebrar', whatsapp: '31912345678', cidade: 'Vila Bela da Santíssima Trindade', uf: 'MT', empresa: 'Empresa', vidas: '3' });
       await continuar(page, 3);
       await conferir('etapa 4');
-      for (const caminho of ['/privacidade.html', '/painel.html']) {
-        await page.goto(base + caminho);
-        await conferir(caminho);
-      }
     });
   }
 
@@ -310,9 +346,8 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     assert.deepEqual(apagados, []);
   });
 
-  caso('endereço que não existe: página de erro do site, com status 404', { ...COMPUTADOR, esperados: [/404/] }, async (page) => {
+  caso('endereço que não existe: página de erro do site, com status 404', { ...COMPUTADOR, caminho: '/a/b/nao-existe', esperados: [/404/] }, async (page) => {
     assert.equal((await fetch(`${base}/a/b/nao-existe`)).status, 404);
-    await page.goto(`${base}/a/b/nao-existe`);
     await page.getByRole('heading', { name: 'Página não encontrada' }).waitFor();
     assert.notEqual(await page.locator('main').evaluate((m) => getComputedStyle(m).backgroundColor), 'rgba(0, 0, 0, 0)', 'o estilo carregou');
     await page.locator('main').getByRole('link', { name: 'Ir para a página inicial' }).click();

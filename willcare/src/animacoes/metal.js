@@ -32,11 +32,12 @@ function criarSorteio(semente) {
 
 /* Riscos finos e compridos, que se repetem sem emenda. Vermelho e verde guardam a normal;
    o verde também varia a rugosidade, então uma textura só serve aos dois mapas. */
-function criarTexturaEscovada(lado = 512) {
+async function criarTexturaEscovada(folego, lado = 512) {
   const sorteio = criarSorteio(1907);
   const altura = new Float32Array(lado * lado);
   const riscos = lado * 13;
   for (let i = 0; i < riscos; i += 1) {
+    if (i % 64 === 0 && folego.acabou()) await folego.tomar();
     const y = Math.floor(sorteio() * lado);
     const inicio = Math.floor(sorteio() * lado);
     const comprimento = Math.floor(lado * (0.12 + sorteio() ** 2 * 0.7));
@@ -50,6 +51,7 @@ function criarTexturaEscovada(lado = 512) {
   const dados = new Uint8Array(lado * lado * 4);
   const em = (x, y) => altura[((y + lado) % lado) * lado + ((x + lado) % lado)];
   for (let y = 0; y < lado; y += 1) {
+    if (folego.acabou()) await folego.tomar();
     for (let x = 0; x < lado; x += 1) {
       const nx = (em(x - 1, y) - em(x + 1, y)) * 0.5;
       const ny = (em(x, y - 1) - em(x, y + 1)) * 0.5;
@@ -76,9 +78,9 @@ function criarTexturaEscovada(lado = 512) {
   return textura;
 }
 
-export function criarMetal(anisotropiaMaxima = 1) {
-  const escovado = criarTexturaEscovada();
-  escovado.anisotropy = Math.min(8, anisotropiaMaxima);
+/** @param {ReturnType<import('./folego.js').criarFolego>} folego */
+export async function criarMetal(folego) {
+  const escovado = await criarTexturaEscovada(folego);
   const material = new MeshStandardMaterial({
     color: new Color('#d8bd8a'),
     metalness: 1,
@@ -87,7 +89,7 @@ export function criarMetal(anisotropiaMaxima = 1) {
     normalMap: escovado,
     normalScale: new Vector2(0.062, 0.062),
   });
-  return { material, descartar: () => { escovado.dispose(); material.dispose(); } };
+  return { material, escovado, descartar: () => { escovado.dispose(); material.dispose(); } };
 }
 
 /* Estúdio: sala escura, painel grande e quente à direita (a borda direita do anel é a parte

@@ -1,5 +1,6 @@
 import { test, describe, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GET, POST, PATCH, DELETE } from '../api/solicitacoes.js';
@@ -7,6 +8,7 @@ import { EMPRESA } from '../shared/catalogo.js';
 import {
   TOKEN, ORIGEM, definirAmbiente, ipNovo, pastaTemporaria, pedido, redisFalso, requisicao,
 } from './api-apoio.js';
+import { redisReal, temRedis } from './api-redis-real.js';
 
 const enviar = (mudancas, opcoes) => POST(requisicao('POST', { corpo: pedido(mudancas), ...opcoes }));
 const listar = async () => (await (await GET(requisicao('GET', { token: TOKEN }))).json()).itens;
@@ -28,9 +30,23 @@ const ambientes = {
     return {
       env: { NODE_ENV: 'production', VERCEL: '1', KV_REST_API_URL: falso.url, KV_REST_API_TOKEN: 'segredo-redis' },
       fechar: falso.fechar,
-      conteudo: async () => JSON.stringify([...falso.dados].map(([c, v]) => [c, v instanceof Map ? [...v] : v])),
+      conteudo: async () => JSON.stringify([...falso.dados].map(([c, v]) => [c, typeof v === 'string' ? v : [...v]])),
     };
   },
+  ...(temRedis && {
+    'redis real': async () => {
+      const real = await redisReal();
+      return {
+        env: { VERCEL: '1', KV_REST_API_URL: real.url, KV_REST_API_TOKEN: 'segredo-redis' },
+        fechar: real.fechar,
+        conteudo: async () => JSON.stringify([
+          await real.comando('KEYS', '*'),
+          await real.comando('HGETALL', 'willcare:pedidos'),
+          await real.comando('HGETALL', 'willcare:situacoes'),
+        ]),
+      };
+    },
+  }),
 };
 
 for (const [nome, montar] of Object.entries(ambientes)) {
@@ -157,6 +173,106 @@ for (const [nome, montar] of Object.entries(ambientes)) {
       assert.ok(!(await ambiente.conteudo()).includes('Corrida Dupla'));
     });
 
+    describe('mesmo envio repetido', () => {
+      const achar = async (protocolo) => (await listar()).filter((i) => i.protocolo === protocolo);
+
+      test('20 repetições simultâneas criam um pedido só, sem esbarrar no limite', async () => {
+        const antes = (await listar()).length;
+        const envio = randomUUID();
+        const ip = ipNovo();
+        const respostas = await Promise.all(Array.from({ length: 20 }, () => enviar({ envio }, { ip })));
+        const codigos = respostas.map((r) => r.status);
+        assert.equal(codigos.filter((c) => c === 201).length, 1, codigos.join());
+        assert.equal(codigos.filter((c) => c === 200).length, 19, codigos.join());
+        const corpos = await Promise.all(respostas.map((r) => r.json()));
+        assert.equal(new Set(corpos.map((c) => JSON.stringify(c))).size, 1, 'todas as respostas são iguais');
+        assert.equal((await listar()).length, antes + 1);
+        // As 20 valeram por uma: ainda cabem 9 pedidos novos.
+        for (let i = 0; i < 9; i++) assert.equal((await enviar({}, { ip })).status, 201);
+        assert.equal((await enviar({}, { ip })).status, 429);
+        assert.equal((await enviar({ envio }, { ip })).status, 200, 'repetir continua valendo com o limite cheio');
+      });
+
+      test('a repetição corrigida atualiza o pedido e a resposta só traz protocolo, data e link', async () => {
+        const envio = randomUUID();
+        const primeiro = await (await enviar({ envio, nome: 'Carla Errada', email: 'errado@exemplo.com' })).json();
+        const r = await enviar({ envio: envio.toUpperCase(), nome: 'Carla Certa', email: '', vidas: 7 });
+        assert.equal(r.status, 200);
+        const corpo = await r.json();
+        assert.deepEqual(Object.keys(corpo).sort(), ['criadoEm', 'protocolo', 'whatsappUrl']);
+        assert.equal(corpo.protocolo, primeiro.protocolo);
+        assert.equal(corpo.criadoEm, primeiro.criadoEm);
+        const texto = new URL(corpo.whatsappUrl).searchParams.get('text');
+        assert.ok(texto.includes('Carla Certa') && texto.includes(primeiro.protocolo));
+        assert.doesNotMatch(texto, /Errada|errado@/);
+        const [salvo, ...outros] = await achar(primeiro.protocolo);
+        assert.equal(outros.length, 0);
+        assert.deepEqual([salvo.nome, salvo.email, salvo.vidas, salvo.status, salvo.criadoEm], ['Carla Certa', '', 7, 'novo', primeiro.criadoEm]);
+      });
+
+      test('depois que a equipe assume, a repetição não altera o pedido nem revela o que está guardado', async () => {
+        const envio = randomUUID();
+        const { protocolo } = await (await enviar({ envio, nome: 'Davi Original' })).json();
+        await PATCH(requisicao('PATCH', { token: TOKEN, corpo: { protocolo, status: 'em_contato' } }));
+        const r = await enviar({ envio, nome: 'Davi Trocado' });
+        assert.equal(r.status, 200);
+        const texto = await r.text();
+        assert.ok(texto.includes(protocolo));
+        assert.ok(!decodeURIComponent(texto).includes('Original'));
+        const [salvo] = await achar(protocolo);
+        assert.deepEqual([salvo.nome, salvo.status], ['Davi Original', 'em_contato']);
+        await PATCH(requisicao('PATCH', { token: TOKEN, corpo: { protocolo, status: 'novo' } }));
+        await enviar({ envio, nome: 'Davi Trocado' });
+        assert.equal((await achar(protocolo))[0].nome, 'Davi Trocado', 'voltou a novo: aceita correção');
+      });
+
+      test('correção e exclusão ao mesmo tempo não ressuscitam os dados', async () => {
+        for (let volta = 0; volta < 10; volta++) {
+          const envio = randomUUID();
+          const { protocolo } = await (await enviar({ envio, nome: 'Fantasma Zero' })).json();
+          const arquivoOuBanco = await ambiente.conteudo();
+          assert.ok(arquivoOuBanco.includes(protocolo));
+          const [, , apagou] = await Promise.all([
+            enviar({ envio, nome: 'Fantasma Um' }), enviar({ envio, nome: 'Fantasma Dois' }),
+            DELETE(requisicao('DELETE', { token: TOKEN, busca: `?protocolo=${protocolo}` })),
+          ]);
+          assert.equal(apagou.status, 200);
+          // Uma repetição que chegou inteira depois da exclusão é um pedido novo; apaga e confere que não sobra nada.
+          await DELETE(requisicao('DELETE', { token: TOKEN, busca: `?protocolo=${protocolo}` }));
+          assert.ok(!(await ambiente.conteudo()).includes('Fantasma'));
+        }
+      });
+
+      test('o envio não fica guardado nem aparece para a equipe', async () => {
+        const envio = randomUUID();
+        const { protocolo } = await (await enviar({ envio })).json();
+        assert.ok(!(await ambiente.conteudo()).includes(envio));
+        const campos = ['atualizadoEm', 'beneficios', 'cidade', 'consentimento', 'criadoEm', 'email', 'empresa', 'mensagem',
+          'nome', 'perfil', 'protocolo', 'status', 'uf', 'vidas', 'whatsapp'];
+        const { item } = await (await PATCH(requisicao('PATCH', { token: TOKEN, corpo: { protocolo, status: 'fechado' } }))).json();
+        assert.deepEqual(Object.keys(item).sort(), campos);
+        assert.deepEqual(Object.keys((await achar(protocolo))[0]).sort(), campos);
+      });
+
+      test('envio malformado é ignorado: o pedido entra, sem proteção contra repetição', async () => {
+        for (const envio of ['abc', 12, null, {}, '00000000-0000-0000-0000-000000000000']) {
+          assert.equal((await enviar({ envio })).status, 201, JSON.stringify(envio));
+          assert.equal((await enviar({ envio })).status, 201);
+        }
+      });
+
+      test('repetir na virada do ano mantém o protocolo', async (t) => {
+        t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T02:59:50Z') }); // 23h59 em Brasília
+        const envio = randomUUID();
+        const { protocolo } = await (await enviar({ envio })).json();
+        assert.match(protocolo, /^WC-2026-/);
+        t.mock.timers.tick(20_000);
+        const r = await enviar({ envio });
+        assert.equal(r.status, 200);
+        assert.equal((await r.json()).protocolo, protocolo);
+      });
+    });
+
     test('CSV: BOM, ponto e vírgula, nomes legíveis e sem fórmula', async () => {
       const { protocolo } = await (await enviar({
         nome: '=HYPERLINK("http://mal.exemplo";"clique") Zé', mensagem: 'linha 1\n"citação"; fim', beneficios: ['farmacia', 'funeraria'],
@@ -167,6 +283,7 @@ for (const [nome, montar] of Object.entries(ambientes)) {
       const bytes = new Uint8Array(await r.arrayBuffer());
       assert.deepEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf]);
       const csv = new TextDecoder().decode(bytes);
+      assert.doesNotMatch(csv.split('\r\n')[0], /envio|marca/i);
       const linha = csv.split('\r\n').find((l) => l.includes(protocolo));
       assert.ok(linha.includes(`"'=HYPERLINK(""http://mal.exemplo"";""clique"") Zé"`), linha);
       assert.ok(linha.includes('"linha 1\n""citação""; fim"'));

@@ -60,18 +60,25 @@ Outras páginas: `privacidade.html`, `painel.html` (noindex, para a equipe ver o
 ### Contrato da API
 
 `POST /api/solicitacoes`
-Entrada: `{ perfil, beneficios: [id], nome, whatsapp, email?, cidade, uf, vidas, empresa?, mensagem?, consentimento: true, site: '' }` (`site` é a armadilha para robôs; `empresa` obrigatória quando `perfil = 'empresa'`; `vidas` inteiro de 1 a 100000).
+Entrada: `{ perfil, beneficios: [id], nome, whatsapp, email?, cidade, uf, vidas, empresa?, mensagem?, consentimento: true, site: '', envio? }` (`site` é a armadilha para robôs; `empresa` obrigatória quando `perfil = 'empresa'`; `vidas` inteiro de 1 a 100000).
 Respostas:
 - `201 { protocolo, criadoEm, whatsappUrl }`
+- `200 { protocolo, criadoEm, whatsappUrl }`: este `envio` já estava registrado. Mesmo protocolo e data; para o site, vale como registrado.
 - `422 { erros: { campo: 'mensagem em português' } }`
 - `429 { codigo: 'muitas_tentativas' }`
 - `503 { codigo: 'armazenamento_indisponivel', whatsappUrl }`: o site segue pelo WhatsApp e diz que o pedido ainda não foi registrado.
+
+`envio` (opcional): UUID v4 que o navegador cria uma vez por pedido e repete ao tentar de novo.
+- Repetir não cria outro pedido nem gasta o limite de tentativas.
+- Se a pessoa corrigiu algo antes de repetir, o registro é atualizado enquanto o status for `novo`. Depois disso, o registro fica como está.
+- Fora do formato, é ignorado: o pedido entra, sem proteção contra repetição.
+- Não aparece no painel nem na planilha. Só um resumo dele fica dentro do pedido e some na exclusão.
 
 Não pedir CPF nem dado de saúde: quem coleta isso é o termo oficial.
 
 Equipe, com `Authorization: Bearer <ADMIN_TOKEN>`: `GET /api/solicitacoes` → `{ itens: [...] }`; `GET /api/solicitacoes?formato=csv`; `PATCH /api/solicitacoes { protocolo, status }` (`novo`, `em_contato`, `termo_enviado`, `fechado`, `perdido`); `DELETE /api/solicitacoes?protocolo=...` (pedido de exclusão, LGPD).
 
-Módulos usados pelo site e pelo back: `shared/validacao.js` → `validarSolicitacao(dados)` retorna `{ ok, erros, valor }`; `shared/whatsapp.js` → `linkWhatsApp(texto)` e `mensagemSolicitacao(valor, protocolo?)`.
+Módulos usados pelo site e pelo back: `shared/validacao.js` → `validarSolicitacao(dados)` retorna `{ ok, erros, valor }`; `shared/whatsapp.js` → `linkWhatsApp(texto)` e `mensagemSolicitacao(valor, protocolo?, { semConfirmacao }?)` (`semConfirmacao: true`: o envio saiu, mas a resposta não chegou).
 
 ### Ganchos entre front e animações
 

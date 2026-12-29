@@ -1,6 +1,7 @@
 /* Emblema da abertura como peça de metal. Carregado sob demanda, só no computador.
    O SVG do HTML continua no lugar: ele é o que se vê antes, e volta se algo falhar. */
 import {
+  Box2,
   BufferAttribute,
   BufferGeometry,
   DirectionalLight,
@@ -19,6 +20,7 @@ import {
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { gsap } from 'gsap';
 import desenho from '../../public/marca/emblema.svg?raw';
+import { criarFolego, esperarVista } from './folego.js';
 import { criarEstudio, criarMetal } from './metal.js';
 
 // Medidas nas unidades do SVG (viewBox 0 0 400 420).
@@ -40,7 +42,7 @@ const GIRO_SAIDA = 25 * GRAU;
 
 /* Nas tampas a normal abre um pouco para fora, como num emblema levemente abaulado: é o que faz a
    luz correr pela peça. Nas laterais, normais suavizadas dentro de cada curva e vivas nos cantos. */
-function acertarNormais(geometria) {
+async function acertarNormais(geometria, folego) {
   const posicao = geometria.attributes.position;
   const normal = new Float32Array(posicao.count * 3);
   const vizinhos = new Map();
@@ -48,8 +50,9 @@ function acertarNormais(geometria) {
     `${Math.round(posicao.getX(i) * 50)},${Math.round(posicao.getY(i) * 50)},${Math.round(posicao.getZ(i) * 50)}`;
   const faces = geometria.attributes.normal; // geometria sem índice: normal por face
 
-  geometria.groups.forEach(({ start, count, materialIndex }) => {
+  for (const { start, count, materialIndex } of geometria.groups) {
     for (let i = start; i < start + count; i += 1) {
+      if (i % 256 === 0 && folego.acabou()) await folego.tomar();
       if (materialIndex === 0) {
         const nx = posicao.getX(i) * 0.0007;
         const ny = posicao.getY(i) * 0.0007;
@@ -61,10 +64,11 @@ function acertarNormais(geometria) {
         vizinhos.get(k).push(i);
       }
     }
-  });
+  }
 
   const vinco = Math.cos(38 * GRAU);
-  vizinhos.forEach((lista) => {
+  for (const lista of vizinhos.values()) {
+    if (folego.acabou()) await folego.tomar();
     lista.forEach((i) => {
       const [ax, ay, az] = [faces.getX(i), faces.getY(i), faces.getZ(i)];
       let [x, y, z] = [0, 0, 0];
@@ -79,7 +83,7 @@ function acertarNormais(geometria) {
       const n = Math.hypot(x, y, z) || 1;
       normal.set([x / n, y / n, z / n], i * 3);
     });
-  });
+  }
   geometria.setAttribute('normal', new BufferAttribute(normal, 3));
 }
 
@@ -102,7 +106,9 @@ function juntar(partes) {
 }
 
 /* Verdadeiro só quando o ponto está dentro do contorno e a mais de `margem` da borda. */
-function enterrado(contorno, x, y, margem = 2.2) {
+function enterrado({ contorno, limites }, x, y, margem = 2.2) {
+  // Quase todos os triângulos estão longe da vizinha: a caixa responde sem percorrer o contorno.
+  if (x < limites.min.x || x > limites.max.x || y < limites.min.y || y > limites.max.y) return false;
   let resposta = false;
   for (let i = 0, j = contorno.length - 1; i < contorno.length; j = i, i += 1) {
     const a = contorno[i];
@@ -118,19 +124,20 @@ function enterrado(contorno, x, y, margem = 2.2) {
 
 /* Tira os chanfros e laterais que ficaram enterrados na parte vizinha: sem isso a emenda
    aparece como uma linha pontilhada na face. */
-function tirarEmendas(parte, vizinhas) {
+async function tirarEmendas(parte, vizinhas, folego) {
   const { position, normal, uv } = parte.attributes;
   const ficam = [];
   const grupos = [];
-  parte.groups.forEach(({ start, count, materialIndex }) => {
+  for (const { start, count, materialIndex } of parte.groups) {
     const inicio = ficam.length;
     for (let i = start; i < start + count; i += 3) {
+      if (i % 48 === 0 && folego.acabou()) await folego.tomar();
       const x = (position.getX(i) + position.getX(i + 1) + position.getX(i + 2)) / 3;
       const y = (position.getY(i) + position.getY(i + 1) + position.getY(i + 2)) / 3;
       if (materialIndex === 0 || !vizinhas.some((v) => enterrado(v, x, y))) ficam.push(i, i + 1, i + 2);
     }
     grupos.push([inicio, ficam.length - inicio, materialIndex]);
-  });
+  }
   [['position', position], ['normal', normal], ['uv', uv]].forEach(([nome, atributo]) => {
     const n = atributo.itemSize;
     const novo = new Float32Array(ficam.length * n);
@@ -141,18 +148,22 @@ function tirarEmendas(parte, vizinhas) {
   grupos.forEach((g) => parte.addGroup(...g));
 }
 
-function criarGeometria() {
+async function criarGeometria(folego) {
   const caminhos = new SVGLoader().parse(desenho).paths.map((caminho) => {
     const { node } = caminho.userData;
     const formas = caminho.toShapes();
+    const contorno = formas[0].getPoints(SEGMENTOS);
     return {
       formas,
-      contorno: formas[0].getPoints(SEGMENTOS),
+      contorno,
+      limites: new Box2().setFromPoints(contorno),
       // Fita, folha e anel se atravessam no mesmo plano, como uma peça fundida.
       fundida: node.id === 'anel' || node.id === 'folha' || node.parentNode.id === 'fita',
     };
   });
-  const partes = caminhos.map(({ formas, fundida }) => {
+  const partes = [];
+  for (const { formas, fundida } of caminhos) {
+    if (folego.acabou()) await folego.tomar();
     const parte = new ExtrudeGeometry(formas, {
       depth: PROFUNDIDADE,
       bevelThickness: CHANFRO,
@@ -162,17 +173,16 @@ function criarGeometria() {
       curveSegments: SEGMENTOS,
     });
     if (fundida) {
-      const vizinhas = caminhos.filter((c) => c.fundida && c.formas !== formas).map((c) => c.contorno);
-      tirarEmendas(parte, vizinhas);
+      await tirarEmendas(parte, caminhos.filter((c) => c.fundida && c.formas !== formas), folego);
     }
-    return parte;
-  });
+    partes.push(parte);
+  }
   const geometria = juntar(partes);
   partes.forEach((parte) => parte.dispose());
   // Centro do viewBox na origem; meia-volta em X porque o eixo y do SVG aponta para baixo.
   geometria.translate(-LARGURA / 2, -ALTURA / 2, -PROFUNDIDADE / 2);
   geometria.rotateX(Math.PI);
-  acertarNormais(geometria);
+  await acertarNormais(geometria, folego);
   geometria.clearGroups();
   return geometria;
 }
@@ -180,11 +190,20 @@ function criarGeometria() {
 /**
  * Monta o emblema 3D sobre o SVG já presente no contêiner.
  * @param {HTMLElement} conteiner elemento [data-emblema]
- * @param {{ entrada?: boolean, aoFalhar?: () => void }} [opcoes] entrada: faz a coreografia de chegada
+ * @param {{ entrada?: boolean, sinal?: AbortSignal }} [opcoes]
+ *   entrada: faz a coreografia de chegada; sinal: cancelado, interrompe a montagem no meio
  * @returns {Promise<{ destruir: () => void, definirProgresso: (p: number) => void }>}
  */
-export async function montarEmblema3D(conteiner, { entrada = true, aoFalhar } = {}) {
+export async function montarEmblema3D(conteiner, { entrada = true, sinal } = {}) {
   const svg = conteiner.querySelector('svg');
+
+  // O cálculo vem antes do WebGL e em pedaços: inteiro, parava a página por cerca de 0,4 s.
+  const folego = criarFolego(sinal);
+  const geometria = await criarGeometria(folego);
+  const metal = await criarMetal(folego);
+  await esperarVista(conteiner, sinal); // a pessoa pode ter rolado enquanto isso: sem placa de vídeo à toa
+  await folego.tomar();
+
   const renderizador = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   const tela = renderizador.domElement;
   const encerrar = new AbortController();
@@ -195,6 +214,8 @@ export async function montarEmblema3D(conteiner, { entrada = true, aoFalhar } = 
   renderizador.shadowMap.enabled = true;
   renderizador.shadowMap.type = VSMShadowMap;
   renderizador.setClearColor(0x000000, 0);
+  // Conferir cada programa obriga o navegador a esperar a placa de vídeo; só interessa ao desenvolver.
+  renderizador.debug.checkShaderErrors = import.meta.env.DEV;
 
   /* ---------- Cena ---------- */
   const cena = new Scene();
@@ -205,8 +226,7 @@ export async function montarEmblema3D(conteiner, { entrada = true, aoFalhar } = 
   const estudio = criarEstudio(renderizador);
   cena.environment = estudio.textura;
 
-  const metal = criarMetal(renderizador.capabilities.getMaxAnisotropy());
-  const geometria = criarGeometria();
+  metal.escovado.anisotropy = Math.min(8, renderizador.capabilities.getMaxAnisotropy());
   const peca = new Mesh(geometria, metal.material);
   peca.castShadow = true;
 
@@ -369,15 +389,18 @@ export async function montarEmblema3D(conteiner, { entrada = true, aoFalhar } = 
   tela.addEventListener('webglcontextlost', (evento) => {
     evento.preventDefault();
     destruir();
-    aoFalhar?.();
   }, { signal });
 
   /* ---------- Primeiro quadro e troca ---------- */
   try {
+    await folego.tomar();
+    await renderizador.compileAsync(cena, camera);
+    await folego.tomar();
+    desenhar(); // ensaio na tela pequena e fora da página: prepara a sombra
+    await folego.tomar();
+    if (destruido) throw new Error('Emblema desmontado durante a montagem');
     conteiner.append(tela);
     enquadrar();
-    await renderizador.compileAsync(cena, camera);
-    if (destruido) throw new Error('Emblema desmontado durante a montagem');
     desenhar();
   } catch (erro) {
     destruir();
@@ -390,7 +413,7 @@ export async function montarEmblema3D(conteiner, { entrada = true, aoFalhar } = 
   chegada = gsap.timeline({ onUpdate: pedirQuadro });
   // A silhueta é a mesma: o desenho chapado vira metal no próprio lugar…
   chegada.to(tela, { opacity: 1, duration: 0.35, ease: 'none' }).call(esconderSvg);
-  if (entrada) {
+  if (entrada && window.scrollY < 80) {
     // …a peça se solta, mostra a espessura de lado e volta para assentar de frente.
     chegada
       .to(pose, { sombra: 0, duration: 0.3, ease: 'power2.in' }, '-=0.05')

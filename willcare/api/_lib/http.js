@@ -84,9 +84,11 @@ function redeDe(ip) {
   return [...grupos, ...finais].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
 }
 
+export const muitasTentativas = ({ segundos }) => new ErroHttp(429, 'muitas_tentativas', { 'retry-after': String(segundos) });
+
 export async function limitar(armazenamento, chave, { maximo, segundos }) {
   if ((await armazenamento.contar(chave, segundos)) > maximo) {
-    throw new ErroHttp(429, 'muitas_tentativas', { 'retry-after': String(segundos) });
+    throw muitasTentativas({ segundos });
   }
 }
 

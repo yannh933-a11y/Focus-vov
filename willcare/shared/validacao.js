@@ -82,6 +82,13 @@ function lerVidas(entrada) {
   return /^(\d+|\d{1,3}(\.\d{3})+)$/.test(texto) ? Number(texto.replaceAll('.', '')) : NaN;
 }
 
+// Identificador que o navegador cria uma vez por pedido, para repetir o envio sem duplicar.
+// Fora do formato, é ignorado: um detalhe técnico não pode impedir alguém de contratar.
+function lerEnvio(entrada) {
+  const valido = typeof entrada === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada);
+  return valido ? { envio: entrada.toLowerCase() } : {};
+}
+
 const longo = (limite) => `Texto muito longo. Use até ${limite} letras.`;
 
 export function validarSolicitacao(dados) {
@@ -144,7 +151,7 @@ export function validarSolicitacao(dados) {
     ok,
     erros,
     valor: ok
-      ? { perfil, beneficios, nome, whatsapp: whatsapp.numero, email, cidade, uf, vidas, empresa, mensagem, consentimento: true }
+      ? { perfil, beneficios, nome, whatsapp: whatsapp.numero, email, cidade, uf, vidas, empresa, mensagem, consentimento: true, ...lerEnvio(d.envio) }
       : null,
   };
 }

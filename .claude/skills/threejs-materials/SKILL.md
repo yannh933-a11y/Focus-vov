@@ -202,3 +202,7 @@ shell.positionNode = positionLocal.add(normalLocal.mul(sin(positionLocal.y.mul(6
 - `threejs-textures` - loading, color spaces, filters and channels in depth
 - `threejs-shaders` - GLSL authoring, shader chunks and debugging under WebGLRenderer
 - `threejs-lighting` - lights, shadows and how they interact with materials
+
+## Nota local (WillCare)
+
+Das skills `threejs-*` citadas neste arquivo, só `threejs-materials` e `threejs-performance` estão instaladas neste repositório.

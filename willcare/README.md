@@ -43,7 +43,7 @@ O endereço é `http://127.0.0.1:3000`. Os pedidos feitos no computador ficam na
 - **Telefone:** mude as duas linhas, `whatsapp` (só números, com 55 e DDD) e `whatsappExibicao` (como aparece na tela). A imagem `public/marca/compartilhar.jpg` também mostra o telefone e precisa ser refeita.
 - Nos arquivos `.html`, não mexa no que está entre `{{` e `}}`: são partes preenchidas sozinhas.
 
-Depois de mudar, rode `npm test` e `npm run build`. Se algo estiver errado, um deles avisa.
+Depois de mudar, rode `npm test` e `npm run build`. Um preço escrito errado interrompe os dois, e a mensagem diz qual benefício corrigir.
 
 ## Publicar na Vercel
 

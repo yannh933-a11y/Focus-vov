@@ -6,11 +6,40 @@ import { contar, semAcento } from './texto.js';
 
 const PARAMETRO = 'coberturas';
 
-// Acha a palavra ou, sem a última letra, a família dela: "psicólogo" encontra "psicologia".
-function encontrar(texto, palavra) {
-  if (texto.includes(palavra)) return palavra;
+// Como as pessoas falam -> começo da palavra usada no catálogo. Só entra aqui o que o catálogo cobre.
+const SINONIMOS = {
+  medico: ['clinico', 'especialista'], doutor: ['clinico', 'especialista'], terapia: ['psicologia'], nutricionista: ['nutricao'],
+  '24h': ['24'], remedio: ['medicament'], enterro: ['sepultament'], caixao: ['urna'], translado: ['traslado'],
+  falecimento: ['funeraria'], morte: ['funeraria'],
+  cachorro: ['pet'], cao: ['pet'], gato: ['pet'], animal: ['pet'], veterinario: ['pet'],
+  filho: ['dependente'], filha: ['dependente'], marido: ['dependente'], esposa: ['dependente'],
+  carteira: ['carteirinha'], cartao: ['carteirinha'],
+};
+const VAZIAS = new Set('a o as os e ou de do da dos das em no na com para por pra um uma meu minha'.split(' '));
+
+const separar = (texto) => semAcento(texto).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+// Palavras da busca, sem as que só ligam ("remédio para gato" procura "remédio" e "gato").
+function lerBusca(termo) {
+  const todas = separar(termo);
+  const fortes = todas.filter((p) => !VAZIAS.has(p));
+  return fortes.length ? fortes : todas;
+}
+
+const sinonimosDe = (palavra) => Object.entries(SINONIMOS)
+  .filter(([chave]) => chave === palavra || `${chave}s` === palavra || (palavra.length > 3 && chave.startsWith(palavra)))
+  .flatMap(([, alvos]) => alvos);
+
+// Devolve os trechos do texto que respondem à palavra procurada; lista vazia quer dizer que não combina.
+function encontrar(palavrasDoTexto, palavra) {
   const raiz = palavra.slice(0, -1);
-  return palavra.length > 4 && texto.includes(raiz) ? raiz : null;
+  const alvos = sinonimosDe(palavra);
+  return palavrasDoTexto.flatMap((p) => {
+    if (p.startsWith(palavra) || (palavra.length > 3 && p.includes(palavra))) return [palavra];
+    // "psicólogo" encontra "psicologia", mas "médico" não encontra "medicamentos".
+    const mesmaFamilia = palavra.length > 4 && p.startsWith(raiz) && p.length <= palavra.length + 2;
+    return mesmaFamilia || alvos.some((alvo) => p.startsWith(alvo)) ? [p] : [];
+  });
 }
 
 // Marca cada palavra procurada. Compara letra a letra porque tirar acentos muda o tamanho do texto.
@@ -45,11 +74,11 @@ export function iniciarCoberturas() {
   const grupos = $$('[data-grupo]').map((elemento) => ({
     elemento,
     id: elemento.dataset.grupo,
-    nome: semAcento($('h3', elemento).textContent),
+    nome: separar($('h3', elemento).textContent),
     total: $('[data-total]', elemento),
     itens: $$('[data-cobertura]', elemento).map((item) => ({
       elemento: item,
-      texto: semAcento(item.textContent),
+      texto: separar(item.textContent),
       partes: $$('[data-texto]', item).map((parte) => [parte, parte.textContent]),
     })),
   }));
@@ -73,10 +102,8 @@ export function iniciarCoberturas() {
 
   function aplicar({ abrirGrupo = false } = {}) {
     const termo = busca.value.trim();
-    const palavras = semAcento(termo).split(/\s+/).filter(Boolean);
+    const palavras = lerBusca(termo);
     const filtro = escolhido();
-    // "o" e "de" ajudam a buscar, mas marcados só atrapalham a leitura.
-    const paraMarcar = palavras.some((p) => p.length > 2) ? palavras.filter((p) => p.length > 2) : palavras;
     if (palavras.length && !abertosAntesDaBusca) abertosAntesDaBusca = grupos.map((g) => g.elemento.open);
     let total = 0;
     let foraDoFiltro = 0;
@@ -85,12 +112,13 @@ export function iniciarCoberturas() {
       const noFiltro = filtro === 'todas' || filtro === grupo.id;
       let achados = 0;
       for (const item of grupo.itens) {
-        const combina = palavras.every((p) => encontrar(item.texto, p) || encontrar(grupo.nome, p));
+        const trechos = palavras.map((p) => encontrar(item.texto, p));
+        const combina = palavras.every((p, i) => trechos[i].length || encontrar(grupo.nome, p).length);
         const serve = noFiltro && combina;
         if (combina && !noFiltro) foraDoFiltro += 1;
         item.elemento.hidden = !serve;
         achados += serve;
-        for (const [parte, original] of item.partes) marcar(parte, original, paraMarcar.map((p) => encontrar(item.texto, p)).filter(Boolean));
+        for (const [parte, original] of item.partes) marcar(parte, original, trechos.flat());
       }
       grupo.elemento.hidden = achados === 0;
       grupo.total.textContent = contar(achados);
@@ -102,15 +130,23 @@ export function iniciarCoberturas() {
       abertosAntesDaBusca = null;
     }
 
+    // Psiquiatria aparece em Para empresas, mas não na lista: o site não afirma nem nega, manda perguntar.
+    const psiquiatria = total === 0 && palavras.some((p) => p.startsWith('psiquiatr'));
     resultado.textContent = palavras.length ? `${contar(total)} para “${termo}”` : contar(total);
+    if (psiquiatria) resultado.textContent = 'Psiquiatria: confirme no WhatsApp';
     vazio.hidden = total > 0;
     const verTodas = $('[data-ver-todas]');
     verTodas.hidden = foraDoFiltro === 0;
     if (!total) {
       verTodas.textContent = `Ver ${contar(foraDoFiltro)} em outros benefícios`;
       const onde = filtro === 'todas' ? '' : ` em ${BENEFICIOS.find((b) => b.id === filtro).nome}`;
-      $('[data-vazio-titulo]').textContent = `Nenhuma cobertura com “${termo}”${onde}.`;
-      $('[data-perguntar]').href = linkWhatsApp(`Olá, WillCare! Procurei “${termo}” nas coberturas do site e não encontrei. Podem me ajudar?`);
+      $('[data-vazio-titulo]').textContent = psiquiatria ? 'Pergunte sobre psiquiatria no WhatsApp' : `Nenhuma cobertura com “${termo}”${onde}.`;
+      $('[data-vazio-texto]').textContent = psiquiatria
+        ? 'Esse atendimento depende do plano contratado. A WillCare confirma o que vale no seu caso.'
+        : 'Tente uma palavra mais curta ou pergunte para a gente no WhatsApp.';
+      $('[data-perguntar]').href = linkWhatsApp(psiquiatria
+        ? 'Olá, WillCare! Quero saber se há atendimento com psiquiatra e em quais planos.'
+        : `Olá, WillCare! Procurei “${termo}” nas coberturas do site e não encontrei. Podem me ajudar?`);
     }
 
     // O filtro fica no endereço, para poder ser compartilhado. O termo buscado não.

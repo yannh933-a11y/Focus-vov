@@ -36,3 +36,11 @@ test('campos vazios não viram linhas vazias', () => {
   const m = mensagemSolicitacao({ ...valor, perfil: 'individual', empresa: '', email: '', mensagem: '', vidas: 1 }, 'WC-2026-ABC234');
   assert.doesNotMatch(m, /Empresa:|E-mail:|Observação:|: *\n/);
 });
+test('sem confirmação, a mensagem diz que enviou e não recebeu resposta, sem afirmar que registrou nem que não registrou', () => {
+  for (const m of [mensagemSolicitacao(valor, undefined, { semConfirmacao: true }), mensagemSolicitacao(valor, null, { semConfirmacao: true })]) {
+    assert.match(m, /enviei meu pedido pelo site/i);
+    assert.match(m, /não recebi a confirmação/i);
+    assert.doesNotMatch(m, /ainda não foi registrado|Protocolo:|null|undefined/);
+    assert.ok(m.includes('Ana & Cia'));
+  }
+});

@@ -41,7 +41,10 @@ function barraDoCelular() {
   if (!barra) return;
   const visiveis = new Set();
   let digitando = false;
-  const atualizar = () => barra.classList.toggle('recolhida', digitando || visiveis.size > 0);
+  const atualizar = () => {
+    barra.classList.toggle('recolhida', digitando || visiveis.size > 0);
+    barra.classList.add('pronta');
+  };
 
   const observador = new IntersectionObserver((entradas) => {
     for (const { target, isIntersecting } of entradas) visiveis[isIntersecting ? 'add' : 'delete'](target);
