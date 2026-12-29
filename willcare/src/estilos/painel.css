@@ -1,0 +1,135 @@
+/* Painel da equipe: ferramenta de trabalho, sem enfeite. */
+@import './tokens.css';
+
+/* Único lugar que liga o painel aos tokens do site. O segundo valor é a reserva. */
+.painel {
+  --p-fundo: var(--cor-nevoa, #eef0f2);
+  --p-folha: var(--cor-branco, #ffffff);
+  --p-texto: var(--texto-no-claro, #1f2327);
+  --p-apoio: var(--texto-suave-no-claro, #4b525a);
+  --p-linha: var(--cor-nevoa-linha, #d3d7dc);
+  --p-borda: var(--borda-campo-no-claro, #79818a);
+  --p-escuro: var(--cor-grafite, #24282d);
+  --p-ouro: var(--cor-ouro, #d8b56d);
+  --p-erro: var(--erro-no-claro, #a5261a);
+  --p-titulo: var(--fonte-titulo, 'Trebuchet MS', sans-serif);
+  --p-corpo: var(--fonte-texto, 'Segoe UI', sans-serif);
+  --p-raio: var(--raio-pequeno, 0.375rem);
+  --p-alvo: var(--alvo-toque, 3rem);
+
+  margin: 0;
+  min-height: 100vh;
+  background: var(--p-fundo);
+  color: var(--p-texto);
+  font: 400 1.125rem/1.5 var(--p-corpo);
+}
+
+.painel *, .painel *::before { box-sizing: border-box; }
+.painel [hidden] { display: none !important; }
+.painel h1, .painel h2, .painel p, .painel dl, .painel dd { margin: 0; }
+.painel h1 { font: var(--peso-titulo, 640) 1.75rem/1.2 var(--p-titulo); }
+.painel h1:focus { outline: none; }
+.painel :focus-visible { outline: 3px solid var(--foco-no-claro, #1f2327); outline-offset: 3px; }
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: var(--p-escuro);
+}
+.painel-topo :focus-visible { outline-color: var(--foco-no-escuro, #f0d9a0); }
+.painel-logo { height: 40px; width: auto; }
+
+.painel-conteudo { max-width: 76rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem; }
+
+/* Controles */
+.painel label { display: block; margin-bottom: 0.25rem; font-weight: 600; font-size: 1rem; }
+.painel input, .painel select {
+  width: 100%;
+  min-height: var(--p-alvo);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--p-borda);
+  border-radius: var(--p-raio);
+  background: var(--p-folha);
+  color: inherit;
+  font: inherit;
+}
+.painel-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--p-alvo);
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--p-borda);
+  border-radius: var(--p-raio);
+  background: var(--p-folha);
+  color: var(--p-texto);
+  font: 600 1rem/1.2 var(--p-corpo);
+  text-decoration: none;
+  cursor: pointer;
+}
+.painel-botao:hover { border-color: var(--p-texto); }
+.painel :disabled { opacity: 0.55; cursor: progress; }
+.painel-botao--principal { border-color: transparent; background: var(--botao-fundo, #d8b56d); color: var(--botao-texto, #1f2327); }
+.painel-botao--principal:hover { border-color: transparent; background: var(--botao-fundo-ativo, #f0d9a0); }
+.painel-botao--escuro { border-color: var(--p-escuro); background: var(--p-escuro); color: #fff; }
+.painel-botao--topo { border-color: #9aa0a9; background: transparent; color: #fff; }
+.painel-botao--topo:hover { border-color: #fff; }
+.painel-botao--excluir { border-color: transparent; background: transparent; color: var(--p-erro); text-decoration: underline; text-underline-offset: 3px; }
+.painel-botao--excluir:hover { border-color: var(--p-erro); }
+.painel-botao--perigo { border-color: var(--p-erro); background: var(--p-erro); color: #fff; }
+
+/* Entrada */
+.painel-entrada { max-width: 26rem; margin: clamp(1rem, 8vh, 5rem) auto 0; }
+.painel-entrada h1 + p { margin: 0.5rem 0 1.5rem; color: var(--p-apoio); }
+.painel-entrada .painel-botao { width: 100%; }
+.painel-erro { min-height: 1.5em; margin: 0.5rem 0 !important; color: var(--p-erro); font-weight: 600; }
+
+/* Barra de trabalho */
+.painel-cabeca, .painel-acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.painel-cabeca { align-items: center; justify-content: space-between; }
+.painel-filtros { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.painel-aviso { margin: 1.25rem 0 0.75rem !important; color: var(--p-apoio); }
+.painel-aviso--erro { color: var(--p-erro); font-weight: 600; }
+
+/* Pedidos: uma folha contínua, separada por linhas */
+.painel-lista { margin: 0; padding: 0; list-style: none; background: var(--p-folha); border-top: 1px solid var(--p-linha); }
+.pedido {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--p-linha);
+  border-left: 6px solid var(--p-linha);
+}
+.pedido[data-status='novo'] { border-left-color: var(--p-ouro); }
+.pedido[data-status='perdido'] .pedido-dados { color: var(--p-apoio); }
+.pedido > * { min-width: 0; }
+.pedido h2 { font: var(--peso-titulo, 640) 1.25rem/1.3 var(--p-titulo); }
+.pedido h2, .pedido p, .pedido dd { overflow-wrap: anywhere; }
+.pedido-registro { margin-top: 0.25rem !important; color: var(--p-apoio); font-size: 1rem; }
+.pedido-registro span { font-weight: 600; margin-right: 0.5rem; }
+.pedido-dados { display: grid; gap: 0.5rem; }
+.pedido-dados dt { color: var(--p-apoio); font-size: 0.9375rem; line-height: 1.3; }
+.pedido-dados dd { line-height: 1.4; }
+.pedido-mensagem dd { white-space: pre-line; }
+.pedido-acoes { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 0.5rem; }
+.pedido-acoes label { flex: 1 1 100%; margin: 0; }
+.pedido-acoes select { margin-top: 0.25rem; font-weight: 400; }
+.pedido-acoes a { flex: 1; padding-inline: 0.75rem; white-space: nowrap; }
+.pedido-acoes button { padding-inline: 0.75rem; }
+
+.painel-dialogo { max-width: min(30rem, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: 6px; color: var(--p-texto); }
+.painel-dialogo::backdrop { background: rgb(20 21 24 / 0.65); }
+.painel-dialogo h2 { font: var(--peso-titulo, 640) 1.375rem/1.3 var(--p-titulo); }
+.painel-dialogo p { margin: 0.75rem 0 1.5rem; overflow-wrap: anywhere; }
+
+@media (min-width: 48rem) {
+  .painel-filtros { grid-template-columns: 15rem 1fr; }
+  .pedido-dados { grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
+  .pedido-mensagem { grid-column: 1 / -1; }
+}
+@media (min-width: 68rem) {
+  .pedido { grid-template-columns: 17rem minmax(0, 1fr) 16rem; gap: 2rem; padding: 1.5rem; }
+}

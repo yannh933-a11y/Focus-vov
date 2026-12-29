@@ -1,0 +1,160 @@
+/* WillCare: tokens de design. Dono: agente de design.
+   Fontes: Montserrat é a mesma construção das letras gravadas no logo (W de vértice reto, C quase circular).
+   Atkinson Hyperlegible Next foi desenhada pelo Braille Institute para baixa visão: corpo de texto. */
+@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+/* O zero da Atkinson é cortado, e isso confunde em "2.000 cidades" e em preço.
+   Só o algarismo 0 vem da Montserrat (mesmo arquivo já carregado, sem download extra). */
+@font-face {
+  font-family: 'WillCare Zero';
+  src: url('../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+30;
+  size-adjust: 94%;
+}
+
+:root {
+  /* ---------- Cores: base ---------- */
+  --cor-grafite-fundo: #1b1e22;   /* rodapé e assistência funerária */
+  --cor-grafite: #24282d;         /* base da marca: cabeçalho e abertura */
+  --cor-grafite-placa: #2f343a;   /* superfícies elevadas sobre grafite, seção de empresas */
+  --cor-grafite-linha: #474e56;   /* fios divisórios sobre escuro (decorativo) */
+  --cor-branco: #ffffff;
+  --cor-nevoa: #eef0f2;           /* cinza frio das seções claras alternadas */
+  --cor-nevoa-linha: #d3d7dc;     /* fios divisórios sobre claro (decorativo) */
+  --cor-ouro: #d8b56d;            /* dourado do logo: fita, botão principal, preenchimentos */
+  --cor-ouro-claro: #f0d9a0;      /* face iluminada do metal: hover do botão, foco no escuro */
+  --cor-bronze: #735314;          /* o dourado que pode virar texto sobre claro */
+  --cor-bronze-escuro: #5c4210;   /* hover do bronze */
+
+  /* ---------- Cores: papéis em fundo escuro ----------
+     Contraste sobre             fundo    grafite   placa  */
+  --texto-no-escuro: #f4f5f6;       /* 15,3    13,6    11,5 */
+  --texto-suave-no-escuro: #b9bfc6; /*  9,0     8,0     6,8 */
+  --destaque-no-escuro: #d8b56d;    /*  8,6     7,6     6,4 */
+  --link-no-escuro: #f0d9a0;        /* 12,1    10,7     9,1 */
+  --erro-no-escuro: #ffb4a6;        /*  9,8     8,7     7,4 */
+  --sucesso-no-escuro: #9fd8b4;     /* 10,3     9,2     7,7 */
+  --borda-campo-no-escuro: #7f878f; /*  4,6     4,1     3,5  (mínimo 3 para contorno) */
+
+  /* ---------- Cores: papéis em fundo claro ----------
+     Contraste sobre             branco   névoa */
+  --texto-no-claro: #1f2327;        /* 15,8    13,8 */
+  --texto-suave-no-claro: #4b525a;  /*  7,9     6,9 */
+  --destaque-no-claro: #735314;     /*  7,1     6,2 */
+  --link-no-claro: #735314;         /*  7,1     6,2 */
+  --erro-no-claro: #a5261a;         /*  7,3     6,4 */
+  --sucesso-no-claro: #1f6b42;      /*  6,5     5,7 */
+  --borda-campo-no-claro: #79818a;  /*  4,0     3,5  (mínimo 3 para contorno) */
+  /* PROIBIDO: --cor-ouro como texto, ícone informativo ou contorno de campo sobre claro (1,9 no branco). */
+
+  /* ---------- Cores: botão principal ---------- */
+  --botao-fundo: #d8b56d;
+  --botao-fundo-ativo: #f0d9a0;     /* hover e pressionado */
+  --botao-texto: #1f2327;           /* 8,1 sobre ouro; 11,4 sobre ouro claro */
+
+  /* ---------- Famílias ---------- */
+  --fonte-titulo: 'Montserrat Variable', 'Montserrat', 'Trebuchet MS', sans-serif;
+  --fonte-texto: 'WillCare Zero', 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+
+  --peso-texto: 400;
+  --peso-texto-forte: 650;
+  --peso-titulo: 640;       /* o peso das letras do logo */
+  --peso-titulo-leve: 480;  /* frases longas em corpo grande */
+
+  /* ---------- Escala fluida (390px -> 1440px) ---------- */
+  --tamanho-nota: 1rem;                                       /* 16: só condição, ajuda e rodapé */
+  --tamanho-corpo: clamp(1.125rem, 1.102rem + 0.1vw, 1.1875rem); /* 18 -> 19 */
+  --tamanho-apoio: clamp(1.1875rem, 1.095rem + 0.38vw, 1.4375rem); /* 19 -> 23: apoio de título */
+  --tamanho-item: clamp(1.25rem, 1.157rem + 0.38vw, 1.5rem);  /* 20 -> 24: item forte, pergunta */
+  --tamanho-h3: clamp(1.5rem, 1.268rem + 0.95vw, 2.125rem);   /* 24 -> 34 */
+  --tamanho-h2: clamp(1.8125rem, 1.38rem + 1.77vw, 2.975rem); /* 29 -> 47,6 */
+  --tamanho-h1: clamp(1.9rem, 1.42rem + 3.14vw, 4.25rem);     /* 35 -> 68 */
+  --tamanho-numero: clamp(3.5rem, 2.36rem + 4.67vw, 6.5rem);  /* 56 -> 104: "24 horas" */
+
+  --altura-titulo: 1.08;
+  --altura-subtitulo: 1.2;
+  --altura-corpo: 1.6;
+  --altura-nota: 1.5;
+  --aperto-h1: -0.025em;
+  --aperto-h2: -0.018em;
+  --aperto-h3: -0.01em;
+
+  /* ---------- Espaços (base 4) ---------- */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+  --espaco-8: 4rem;
+  --espaco-9: 6rem;
+  --espaco-secao: clamp(4rem, 2.7rem + 5.35vw, 7.5rem);       /* 64 -> 120 */
+  --espaco-secao-curta: clamp(3rem, 2.25rem + 3vw, 5rem);     /* 48 -> 80 */
+
+  /* ---------- Larguras e grade ---------- */
+  --margem-pagina: clamp(1.25rem, -0.1rem + 5.5vw, 5rem);     /* 20 -> 80 */
+  --largura-maxima: 80rem;       /* 1280 de conteúdo */
+  --largura-leitura: 38rem;      /* cerca de 65 a 70 caracteres */
+  --largura-formulario: 44rem;
+  --vao-grade: clamp(1rem, 0.35rem + 2.65vw, 2.5rem);
+  --altura-cabecalho: 4rem;      /* 76px a partir de 1024px, ver fim do arquivo */
+  --altura-barra-celular: 4.75rem;
+  --alvo-toque: 3rem;            /* 48px, mínimo de qualquer controle */
+  --altura-botao: 3.5rem;        /* 56px */
+
+  /* ---------- Raios: cada um tem um papel, vindos do logo ---------- */
+  --raio-pequeno: 0.375rem;      /* 6: canto interno da cruz. Campos, filtros, opções */
+  --raio-medio: 0.75rem;         /* 12: botões */
+  --raio-grande: 1.5rem;         /* 24: canto externo da cruz. Só a folha do formulário e o menu */
+  /* Seções, listas e tabelas não têm raio. */
+
+  /* ---------- Sombras: relevo de metal, luz vinda de cima ---------- */
+  --sombra-botao: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(16 19 22 / 0.35);
+  --sombra-folha: 0 1px 2px rgb(31 35 39 / 0.08), 0 24px 48px -24px rgb(31 35 39 / 0.28);
+  --sombra-barra: 0 -1px 0 rgb(71 78 86 / 1), 0 -12px 24px -12px rgb(16 19 22 / 0.5);
+
+  /* ---------- Foco: 3px, sempre com respiro ---------- */
+  --foco-no-escuro: #f0d9a0;
+  --foco-no-claro: #1f2327;
+  --foco-espessura: 3px;
+  --foco-respiro: 3px;
+
+  /* ---------- Movimento ---------- */
+  --duracao-toque: 120ms;        /* resposta ao dedo ou ponteiro */
+  --duracao-curta: 220ms;        /* hover, filtro, erro */
+  --duracao-media: 420ms;        /* acordeão, troca de etapa */
+  --duracao-longa: 900ms;        /* entrada de peça grande */
+  --duracao-desenho: 1600ms;     /* fita ou emblema sendo traçado */
+  --curva-saida: cubic-bezier(0.16, 1, 0.3, 1);      /* chega e assenta: metal pesado */
+  --curva-padrao: cubic-bezier(0.4, 0, 0.2, 1);
+  --curva-desenho: cubic-bezier(0.65, 0, 0.35, 1);   /* traço da fita */
+
+  /* ---------- Camadas ---------- */
+  --camada-base: 0;
+  --camada-emblema: 1;
+  --camada-conteudo: 2;
+  --camada-fixa-local: 10;       /* filtro e resumo que acompanham a rolagem */
+  --camada-cabecalho: 100;
+  --camada-barra-celular: 110;
+  --camada-menu: 200;
+  --camada-pular: 300;           /* link "Pular para o conteúdo" */
+}
+
+@media (min-width: 64rem) {
+  :root { --altura-cabecalho: 4.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-toque: 1ms;
+    --duracao-curta: 1ms;
+    --duracao-media: 1ms;
+    --duracao-longa: 1ms;
+    --duracao-desenho: 1ms;
+  }
+}

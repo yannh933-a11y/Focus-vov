@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Pedidos | WillCare</title>
+  <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/estilos/painel.css">
+  <script type="module" src="/src/js/painel.js"></script>
+</head>
+<body class="painel">
+  <header class="painel-topo">
+    <img src="/marca/logo-horizontal.svg" alt="WillCare" class="painel-logo">
+    <button type="button" class="painel-botao painel-botao--topo" id="sair" hidden>Sair</button>
+  </header>
+
+  <main class="painel-conteudo">
+    <noscript><p class="painel-aviso painel-aviso--erro">Este painel precisa de JavaScript. Ative no navegador e recarregue a página.</p></noscript>
+
+    <form class="painel-entrada" id="entrada" novalidate>
+      <h1>Entrar no painel</h1>
+      <p>Área da equipe WillCare, para acompanhar os pedidos feitos no site.</p>
+      <label for="chave">Chave de acesso</label>
+      <input id="chave" name="chave" type="password" autocomplete="current-password" required aria-describedby="erro-entrada">
+      <p class="painel-erro" id="erro-entrada" role="alert"></p>
+      <button type="submit" class="painel-botao painel-botao--principal">Entrar</button>
+    </form>
+
+    <section id="pedidos" aria-labelledby="titulo-pedidos" hidden>
+      <div class="painel-cabeca">
+        <h1 id="titulo-pedidos" tabindex="-1">Pedidos</h1>
+        <div class="painel-acoes">
+          <button type="button" class="painel-botao" id="atualizar">Atualizar</button>
+          <button type="button" class="painel-botao" id="planilha">Baixar planilha</button>
+        </div>
+      </div>
+
+      <div class="painel-filtros">
+        <div>
+          <label for="filtro-status">Mostrar</label>
+          <select id="filtro-status"></select>
+        </div>
+        <div class="painel-busca">
+          <label for="busca">Buscar por nome, empresa, cidade ou protocolo</label>
+          <input id="busca" type="search" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="painel-aviso" id="aviso" role="status"></p>
+      <ul class="painel-lista" id="lista"></ul>
+    </section>
+  </main>
+
+  <template id="modelo-pedido">
+    <li class="pedido">
+      <div class="pedido-quem">
+        <h2 data-campo="nome"></h2>
+        <p data-campo="empresa"></p>
+        <p class="pedido-registro"><span data-campo="protocolo"></span> <time data-campo="data"></time></p>
+      </div>
+      <dl class="pedido-dados">
+        <div><dt>Benefícios</dt><dd data-campo="beneficios"></dd></div>
+        <div><dt>Para quem</dt><dd data-campo="perfil"></dd></div>
+        <div><dt>Cidade</dt><dd data-campo="cidade"></dd></div>
+        <div><dt>WhatsApp</dt><dd data-campo="whatsapp"></dd></div>
+        <div><dt>E-mail</dt><dd data-campo="email"></dd></div>
+        <div class="pedido-mensagem"><dt>Mensagem</dt><dd data-campo="mensagem"></dd></div>
+      </dl>
+      <div class="pedido-acoes">
+        <label>Status <select data-acao="status"></select></label>
+        <a class="painel-botao painel-botao--escuro" data-acao="conversar" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+        <button type="button" class="painel-botao painel-botao--excluir" data-acao="excluir">Excluir</button>
+      </div>
+    </li>
+  </template>
+
+  <dialog class="painel-dialogo" id="confirmar" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+    <form method="dialog">
+      <h2 id="titulo-confirmar">Excluir este pedido?</h2>
+      <p id="texto-confirmar"></p>
+      <div class="painel-acoes">
+        <button class="painel-botao" value="cancelar" autofocus>Cancelar</button>
+        <button class="painel-botao painel-botao--perigo" value="excluir">Excluir pedido</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

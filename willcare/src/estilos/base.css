@@ -1,0 +1,110 @@
+/* Fundação: página, textos, grade e contextos de cor. */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--altura-cabecalho);
+  background: var(--cor-grafite-fundo);
+}
+
+body {
+  background: var(--cor-branco);
+  color: var(--texto-no-claro);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-corpo);
+  font-weight: var(--peso-texto);
+  line-height: var(--altura-corpo);
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: rgb(216 181 109 / 0.25);
+}
+
+[hidden] { display: none !important; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a, button, summary, label, input, select { touch-action: manipulation; }
+h1, h2, h3 { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); text-wrap: balance; }
+p, dd, li { text-wrap: pretty; }
+p { max-width: var(--largura-leitura); }
+main { background: var(--cor-branco); }
+main:focus, .rodape:focus, h3[tabindex]:focus { outline: none; }
+
+/* Cada fundo define as cores do que está dentro dele. */
+.claro {
+  --texto: var(--texto-no-claro);
+  --texto-suave: var(--texto-suave-no-claro);
+  --link: var(--link-no-claro);
+  --link-ativo: var(--cor-bronze-escuro);
+  --fio: var(--cor-nevoa-linha);
+  --foco: var(--foco-no-claro);
+  color: var(--texto);
+}
+.escuro {
+  --texto: var(--texto-no-escuro);
+  --texto-suave: var(--texto-suave-no-escuro);
+  --link: var(--link-no-escuro);
+  --link-ativo: var(--texto-no-escuro);
+  --fio: var(--cor-grafite-linha);
+  --foco: var(--foco-no-escuro);
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: var(--foco-espessura) solid var(--foco, var(--foco-no-claro));
+  outline-offset: var(--foco-respiro);
+}
+
+.conteudo {
+  width: min(100% - 2 * var(--margem-pagina), var(--largura-maxima));
+  margin-inline: auto;
+}
+
+.titulo-secao {
+  font-size: var(--tamanho-h2);
+  line-height: 1.12;
+  letter-spacing: var(--aperto-h2);
+}
+.apoio { font-size: var(--tamanho-apoio); line-height: 1.5; }
+.nota { font-size: var(--tamanho-nota); line-height: var(--altura-nota); color: var(--texto-suave); }
+
+.junto { white-space: nowrap; }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: fixed;
+  z-index: var(--camada-pular);
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-5);
+  border-radius: var(--raio-medio);
+  background: var(--cor-ouro);
+  color: var(--botao-texto);
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-titulo);
+  transform: translateY(-200%);
+}
+.pular:focus { transform: none; outline-color: var(--foco-no-escuro); }
+
+@media (min-width: 64rem) {
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--vao-grade);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  html:has(.com-barra) { scroll-padding-bottom: calc(var(--altura-barra-celular) + env(safe-area-inset-bottom)); }
+}

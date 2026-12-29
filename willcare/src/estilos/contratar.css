@@ -1,0 +1,135 @@
+/* Pedido em etapas, resumo e confirmação. Os campos também servem à busca de coberturas. */
+.rotulo { display: block; font-weight: var(--peso-texto-forte); line-height: 1.4; }
+.ajuda { color: var(--texto-suave); font-size: var(--tamanho-nota); line-height: var(--altura-nota); }
+.campo {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 2px solid var(--borda-campo-no-claro);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-branco);
+  color: var(--texto-no-claro);
+  transition: border-color var(--duracao-toque);
+}
+.campo::placeholder { color: var(--texto-suave-no-claro); opacity: 1; }
+.campo:hover { border-color: var(--texto-no-claro); }
+.campo[aria-invalid='true'] { border-color: var(--erro-no-claro); }
+.campo-curto { max-width: 12rem; }
+textarea.campo { min-height: 7rem; resize: vertical; }
+select.campo {
+  padding-right: 3rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231f2327' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+}
+.campo[type='search']::-webkit-search-cancel-button {
+  width: 1.5rem;
+  height: 1.5rem;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231f2327' stroke-width='2'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  cursor: pointer;
+}
+.erro { margin-top: var(--espaco-2); color: var(--erro-no-claro); font-weight: var(--peso-texto-forte); line-height: 1.4; }
+.erro:empty { display: none; }
+
+/* ---------- Moldura ---------- */
+.contratar { padding-block: var(--espaco-secao); background: var(--cor-nevoa); }
+.contratar .apoio { margin-top: var(--espaco-4); max-width: 42rem; }
+.contratar-corpo { margin-top: var(--espaco-6); }
+.folha { padding: var(--espaco-6) var(--margem-pagina); background: var(--cor-branco); }
+.sem-formulario { max-width: var(--largura-formulario); margin-top: var(--espaco-6); padding: var(--espaco-6); border-radius: var(--raio-grande); background: var(--cor-branco); box-shadow: var(--sombra-folha); }
+.sem-formulario-titulo { margin-bottom: var(--espaco-3); font-family: var(--fonte-titulo); font-size: var(--tamanho-item); font-weight: var(--peso-titulo); }
+.sem-formulario .acoes { margin-top: var(--espaco-5); }
+.resumo { display: none; }
+
+@media (max-width: 47.99rem) {
+  .folha { margin-inline: calc(-1 * var(--margem-pagina)); }
+}
+@media (min-width: 48rem) {
+  .folha { max-width: var(--largura-formulario); padding: 2.5rem; border-radius: var(--raio-grande); box-shadow: var(--sombra-folha); }
+}
+@media (min-width: 64rem) {
+  .contratar-corpo { display: grid; grid-template-columns: minmax(0, var(--largura-formulario)) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); margin-top: var(--espaco-7); }
+  .resumo { display: block; position: sticky; top: calc(var(--altura-cabecalho) + var(--espaco-6)); align-self: start; padding-top: 2.5rem; }
+}
+
+/* ---------- Progresso e etapas ---------- */
+.progresso { color: var(--texto-suave); line-height: 1.4; }
+.progresso-barra { height: 4px; margin-top: var(--espaco-3); background: var(--cor-nevoa-linha); overflow: hidden; }
+.progresso-barra span { display: block; height: 100%; background: var(--texto-no-claro); transform: scaleX(0.25); transform-origin: left; transition: transform var(--duracao-media) var(--curva-saida); }
+.recado { max-width: none; margin-top: var(--espaco-5); padding: var(--espaco-3) var(--espaco-4); border-left: 4px solid var(--cor-ouro); background: var(--cor-nevoa); line-height: 1.45; }
+.recado:empty { display: none; }
+.etapa { margin-top: var(--espaco-6); }
+.etapa h3, .confirmacao h3 { font-size: var(--tamanho-h3); line-height: var(--altura-subtitulo); letter-spacing: var(--aperto-h3); }
+.etapa h3 + .ajuda { margin-top: var(--espaco-2); }
+.etapa-acoes { display: flex; flex-direction: column; gap: var(--espaco-3); margin-top: var(--espaco-6); }
+@media (min-width: 48rem) {
+  .etapa-acoes { flex-direction: row-reverse; justify-content: space-between; }
+  .etapa-acoes .botao { min-width: 11rem; }
+}
+
+/* ---------- Opções grandes ---------- */
+.opcoes { margin-top: var(--espaco-5); border-top: 1px solid var(--fio); }
+.opcao { display: flex; align-items: center; gap: var(--espaco-4); min-height: 4rem; padding: var(--espaco-4); border-bottom: 1px solid var(--fio); line-height: 1.45; cursor: pointer; }
+.opcao:has(.opcao-texto), .opcao-consentimento { align-items: flex-start; }
+.opcao input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--texto-no-claro); cursor: pointer; }
+.opcao-nome { font-weight: 500; }
+.opcao:has(.opcao-texto) .opcao-nome { font-family: var(--fonte-titulo); font-weight: 560; }
+.opcao:has(:checked) { background: var(--cor-nevoa); box-shadow: inset 4px 0 0 var(--cor-ouro); }
+.opcao:has(:checked) .opcao-nome { font-weight: 650; }
+.opcao:has(:focus-visible) { outline: var(--foco-espessura) solid var(--foco); outline-offset: -3px; }
+.opcao input:focus-visible { outline: none; }
+.opcao-consentimento:has(a:focus-visible) { outline: none; }
+.opcao-texto { display: grid; gap: var(--espaco-1); min-width: 0; }
+.opcao-detalhe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--espaco-5); color: var(--texto-suave); font-size: var(--tamanho-nota); }
+.opcao-preco { color: var(--texto); font-weight: var(--peso-texto-forte); }
+@media (hover: hover) {
+  .opcao:hover { background: var(--cor-nevoa); }
+}
+
+/* ---------- Campos ---------- */
+.campos, .campo-dupla { display: grid; gap: var(--espaco-5); }
+.campos { margin-top: var(--espaco-5); }
+.campo-grupo { min-width: 0; }
+@media (min-width: 48rem) {
+  .campo-dupla { grid-template-columns: 3fr 2fr; }
+}
+.armadilha { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Conferência ---------- */
+.conferencia { margin-top: var(--espaco-5); }
+.conferencia > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--espaco-4); padding-block: var(--espaco-4); border-top: 1px solid var(--fio); }
+.conferencia dt { grid-column: 1; font-weight: var(--peso-texto-forte); }
+.conferencia dd { grid-column: 1; min-width: 0; }
+.conferencia .conferencia-alterar { grid-area: 1 / 2 / 3 / 3; margin-top: -0.6rem; }
+.conferencia dd p { white-space: pre-line; }
+.conferencia-aviso { max-width: none; padding-block: var(--espaco-4); border-top: 1px solid var(--fio); }
+.opcao-consentimento { padding-inline: var(--espaco-4); border-top: 1px solid var(--fio); }
+.opcao-consentimento a { color: var(--link); font-weight: var(--peso-texto-forte); text-underline-offset: 0.2em; }
+.falha:empty { display: none; }
+.falha { margin-top: var(--espaco-5); padding: var(--espaco-5); border: 2px solid var(--erro-no-claro); border-radius: var(--raio-pequeno); }
+.falha-titulo { margin-bottom: var(--espaco-2); font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: var(--tamanho-item); line-height: var(--altura-subtitulo); }
+.falha .acoes { margin-top: var(--espaco-4); }
+.botao-enviar[aria-disabled='true'] { background: var(--cor-ouro); cursor: progress; }
+
+/* ---------- Lista do pedido, na conferência e no resumo ---------- */
+.pedido-itens li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--espaco-4); padding-block: 0.15rem; }
+.pedido-valor { color: var(--texto-suave); }
+.pedido-soma { margin-top: var(--espaco-3); font-weight: var(--peso-texto-forte); }
+.pedido-soma + .nota { margin-top: var(--espaco-1); }
+.resumo h3 { font-size: var(--tamanho-item); line-height: var(--altura-subtitulo); }
+.resumo > div { margin-top: var(--espaco-3); }
+.resumo .pedido-para { margin-bottom: var(--espaco-2); color: var(--texto-suave); }
+
+/* ---------- Confirmação ---------- */
+.confirmacao > * + * { margin-top: var(--espaco-4); }
+.confirmacao h3 { margin-top: var(--espaco-5); }
+.confirmacao-desenho { width: 120px; fill: var(--cor-ouro); }
+.confirmacao-fita { fill: none; stroke: var(--cor-ouro); stroke-width: 24; stroke-linejoin: round; }
+.protocolo { display: grid; }
+.protocolo strong { font-family: var(--fonte-titulo); font-size: var(--tamanho-h3); font-weight: var(--peso-titulo); line-height: var(--altura-subtitulo); }
+.confirmacao .acoes { margin-top: var(--espaco-5); }

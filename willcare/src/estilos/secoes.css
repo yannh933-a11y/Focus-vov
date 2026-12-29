@@ -1,0 +1,241 @@
+/* As seções da página inicial, na ordem em que aparecem. */
+
+/* ---------- Abertura ---------- */
+.abertura { background: var(--cor-grafite); }
+.abertura .grade { padding-block: var(--espaco-5) var(--espaco-6); }
+.abertura-emblema { position: relative; width: 148px; aspect-ratio: 400 / 420; margin-left: -4px; }
+.abertura-emblema > svg { width: 100%; height: 100%; }
+.abertura h1 { margin-top: var(--espaco-5); font-size: var(--tamanho-h1); line-height: var(--altura-titulo); letter-spacing: var(--aperto-h1); }
+.abertura .apoio { margin-top: var(--espaco-4); max-width: 33rem; color: var(--texto-suave); }
+.abertura .acoes { margin-top: var(--espaco-5); }
+
+@media (max-width: 47.99rem) {
+  .abertura .acoes { gap: var(--espaco-3); }
+}
+@media (min-width: 64rem) {
+  .abertura .grade { align-items: center; padding-block: var(--espaco-7) var(--espaco-8); }
+  .abertura-emblema { grid-area: 1 / 8 / 2 / 13; justify-self: end; width: min(100%, 500px); margin: 0; }
+  .abertura-texto { grid-area: 1 / 1 / 2 / 8; }
+  .abertura h1 { margin-top: 0; }
+  .abertura .apoio { margin-top: var(--espaco-5); }
+  .abertura .acoes { margin-top: 2.25rem; gap: var(--espaco-4); }
+}
+
+/* ---------- Acesso rápido ---------- */
+.acesso { background: var(--cor-grafite); }
+.acesso-folha { padding: var(--espaco-6) var(--margem-pagina) var(--espaco-4); border-radius: var(--raio-grande) var(--raio-grande) 0 0; background: var(--cor-branco); }
+.acesso h2 { font-size: var(--tamanho-h3); line-height: var(--altura-subtitulo); letter-spacing: var(--aperto-h3); }
+.acesso-lista { margin-top: var(--espaco-4); }
+.acesso-lista a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 5rem;
+  padding-block: var(--espaco-4);
+  border-top: 1px solid var(--fio);
+  text-decoration: none;
+}
+.acesso-lista a::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 3px;
+  background: var(--cor-ouro);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duracao-media) var(--curva-saida);
+}
+.acesso-lista a:active::before { transform: none; }
+.acesso-lista strong { color: var(--link); font-family: var(--fonte-titulo); font-size: var(--tamanho-item); font-weight: var(--peso-titulo); line-height: var(--altura-subtitulo); }
+.acesso-lista span { margin-top: var(--espaco-1); color: var(--texto-suave); line-height: 1.4; }
+@media (hover: hover) {
+  .acesso-lista a:hover::before { transform: none; }
+  .acesso-lista a:hover strong { color: var(--link-ativo); }
+}
+@media (min-width: 48rem) {
+  .acesso-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--vao-grade); }
+  .acesso-lista a { justify-content: flex-start; }
+}
+@media (min-width: 64rem) {
+  .acesso-folha { width: min(100% - 2 * var(--margem-pagina), var(--largura-maxima)); margin-inline: auto; padding: var(--espaco-7) var(--espaco-7) var(--espaco-5); }
+  .acesso h2 { grid-column: 1 / span 4; }
+  .acesso-lista { grid-column: 5 / -1; margin-top: 0; }
+  .acesso-lista a { min-height: 7.5rem; padding-top: var(--espaco-5); }
+}
+
+/* ---------- Telemedicina ---------- */
+.telemedicina { padding-block: var(--espaco-secao-curta) var(--espaco-secao); overflow-x: clip; }
+.telemedicina-texto > p:not(.preco) { margin-top: var(--espaco-4); }
+.preco { margin-top: var(--espaco-5); font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); }
+.preco + .acoes { margin-top: var(--espaco-4); }
+.acoes + .nota { margin-top: var(--espaco-4); }
+.anel { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-4); margin-top: var(--espaco-7); }
+.anel-mostrador { position: relative; order: 1; flex: none; width: 240px; margin-right: calc(-50px - var(--margem-pagina)); }
+.anel-forma { fill: var(--texto-no-claro); }
+.anel-losango { fill: var(--cor-ouro); }
+.anel-numero { position: absolute; inset: 0 40px 14px 0; display: grid; place-content: center; max-width: none; font-family: var(--fonte-titulo); font-size: var(--tamanho-numero); font-weight: var(--peso-titulo); letter-spacing: -0.04em; line-height: 1; }
+.anel-legenda { max-width: 11rem; font-size: var(--tamanho-item); line-height: 1.3; text-wrap: balance; }
+
+@media (min-width: 48rem) {
+  .anel { justify-content: flex-end; gap: var(--espaco-7); }
+}
+@media (max-width: 24rem) {
+  .anel-mostrador { width: 200px; }
+}
+@media (min-width: 64rem) {
+  .telemedicina { position: relative; --anel: clamp(27rem, 43vw, 64rem); }
+  .telemedicina .grade { align-items: center; min-height: calc(var(--anel) * 1.05); }
+  .telemedicina-texto { grid-column: 7 / -1; }
+  .telemedicina-texto p { max-width: 34rem; }
+  .anel { position: absolute; top: 50%; left: calc(var(--anel) * -0.242); display: block; width: var(--anel); margin: 0; transform: translateY(-50%); }
+  .anel-mostrador { width: 100%; margin: 0; }
+  .anel-numero { inset: 0 0 22% 0; font-size: calc(var(--anel) * 0.168); }
+  .anel-legenda { position: absolute; top: 52%; left: 50%; width: 38%; max-width: 15rem; transform: translateX(-50%); text-align: center; }
+}
+
+/* ---------- Farmácia ---------- */
+.farmacia { padding-block: var(--espaco-secao); background: var(--cor-nevoa); }
+.farmacia .titulo-secao { max-width: 21em; }
+.farmacia-texto { margin-top: var(--espaco-4); }
+.farmacia-tabela { margin-top: var(--espaco-6); }
+.farmacia-tabela .cobertura:last-child { border-bottom: 1px solid var(--fio); }
+.farmacia .claro, .farmacia { --fio: #bcc2c9; }
+
+@media (min-width: 64rem) {
+  .farmacia .grade { grid-template-rows: auto auto 1fr; }
+  .farmacia .titulo-secao { grid-column: 1 / -1; margin-bottom: var(--espaco-7); }
+  .farmacia-texto { grid-column: 1 / span 5; margin-top: 0; }
+  .farmacia-acoes { grid-column: 1 / span 5; }
+  .farmacia-tabela { grid-area: 2 / 6 / 4 / 13; margin-top: 0; padding-left: var(--vao-grade); }
+  .farmacia-tabela .cobertura { padding-block: 1.625rem; }
+  .farmacia-tabela .cobertura:first-child { border-top: 2px solid var(--texto); }
+  .farmacia-tabela .cobertura-nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); }
+}
+
+/* ---------- Vantagens ---------- */
+.vantagens { padding-block: var(--espaco-secao); }
+.frase { margin-top: var(--espaco-6); max-width: none; font-family: var(--fonte-titulo); font-size: var(--tamanho-h3); font-weight: var(--peso-titulo-leve); line-height: 1.35; letter-spacing: var(--aperto-h3); }
+.vantagens-condicao { margin-top: var(--espaco-5); }
+.vantagens-acoes .nota { margin-top: var(--espaco-4); }
+@media (min-width: 64rem) {
+  .vantagens .titulo-secao { grid-column: 1 / -1; }
+  .vantagens-texto { grid-column: 1 / span 8; }
+  .vantagens-acoes { grid-column: 9 / -1; align-self: end; }
+  .vantagens-acoes .acoes { flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+}
+@media (min-width: 80rem) {
+  .vantagens-texto { grid-column: 1 / span 9; }
+  .vantagens-acoes { grid-column: 10 / -1; }
+}
+
+/* ---------- Assistência funerária ---------- */
+.funeraria { padding-block: calc(var(--espaco-secao) * 1.35); background: var(--cor-grafite-fundo); }
+.funeraria-texto > p { margin-top: var(--espaco-5); color: var(--texto-suave); }
+.funeraria-texto .preco { color: var(--texto); font-weight: var(--peso-titulo-leve); }
+.funeraria-links { margin-top: var(--espaco-4); }
+.funeraria-links .link { color: var(--texto); }
+@media (min-width: 64rem) {
+  .funeraria-texto { grid-column: 4 / -1; }
+}
+
+/* ---------- Coberturas ---------- */
+.coberturas { padding-block: var(--espaco-secao); background: var(--cor-nevoa); --fio: #bcc2c9; }
+.coberturas-lado > p { margin-top: var(--espaco-4); }
+.coberturas-filtro { margin-top: var(--espaco-5); }
+.filtros { display: flex; flex-wrap: wrap; gap: var(--espaco-2); min-width: 0; margin-top: var(--espaco-3); padding: 0; border: 0; }
+.filtro { position: relative; display: flex; }
+.filtro input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.filtro span { display: flex; align-items: center; min-height: var(--alvo-toque); padding: var(--espaco-2) var(--espaco-4); border-radius: var(--raio-pequeno); background: var(--cor-branco); box-shadow: inset 0 0 0 1px var(--borda-campo-no-claro); line-height: 1.2; transition: background-color var(--duracao-toque), color var(--duracao-toque); }
+.filtro input:hover + span { box-shadow: inset 0 0 0 2px var(--texto); }
+.filtro input:checked + span { background: var(--texto); color: var(--cor-branco); box-shadow: none; }
+.filtro input:focus-visible + span { outline: var(--foco-espessura) solid var(--foco); outline-offset: var(--foco-respiro); }
+.coberturas-total { font-weight: var(--peso-texto-forte); }
+
+.coberturas-lista { margin-top: var(--espaco-5); }
+.coberturas-lista > .nota { margin-top: var(--espaco-5); }
+.grupo { border-top: 1px solid var(--texto-suave); }
+.grupo:last-of-type { border-bottom: 1px solid var(--texto-suave); }
+.grupo summary { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 var(--espaco-4); min-height: 4.5rem; padding: var(--espaco-3) 2.5rem var(--espaco-3) 0; }
+.grupo h3 { font-size: var(--tamanho-item); line-height: var(--altura-subtitulo); }
+.grupo-total, .grupo-parceiro { color: var(--texto-suave); font-size: var(--tamanho-nota); }
+.grupo-parceiro { margin: -0.5rem 0 var(--espaco-3); }
+.vazio { padding-block: var(--espaco-6); border-block: 1px solid var(--texto-suave); }
+.vazio-titulo { font-family: var(--fonte-titulo); font-size: var(--tamanho-item); font-weight: var(--peso-titulo); line-height: var(--altura-subtitulo); }
+.vazio-titulo + p { margin-top: var(--espaco-2); }
+.vazio .acoes { margin-top: var(--espaco-5); }
+
+@media (min-width: 64rem) {
+  .coberturas-lado { grid-column: 1 / span 4; position: sticky; top: calc(var(--altura-cabecalho) + var(--espaco-6)); align-self: start; }
+  .coberturas-lista { grid-column: 5 / -1; margin-top: 0; padding-left: var(--vao-grade); }
+  .coberturas-lista:not(.fixa) .grupo:first-child { border-top: 0; }
+  /* Com JavaScript, no computador os grupos ficam sempre abertos e viram títulos comuns. */
+  .fixa .grupo { border: 0; }
+  .fixa .grupo:not([hidden]) ~ .grupo:not([hidden]) { margin-top: var(--espaco-8); }
+  .fixa .grupo summary { justify-content: space-between; min-height: 0; padding: 0; cursor: auto; }
+  .fixa .grupo summary::before, .fixa .grupo summary::after { content: none; }
+  .fixa .grupo h3 { font-size: 1.75rem; letter-spacing: var(--aperto-h3); }
+  .fixa .grupo-parceiro { margin: var(--espaco-1) 0 var(--espaco-4); }
+  .fixa .cobertura:nth-child(1 of :not([hidden])) { border-top: 2px solid var(--texto); }
+}
+
+/* ---------- Empresas ---------- */
+.empresas { padding-block: var(--espaco-secao); background: var(--cor-grafite-placa); --fio: #59616a; }
+.empresas .apoio { margin-top: var(--espaco-4); max-width: 40rem; }
+.empresas-lista { margin-top: var(--espaco-6); }
+.empresas-lista > div { padding-block: var(--espaco-5); border-top: 1px solid var(--fio); }
+.empresas-lista > div:last-child { border-bottom: 1px solid var(--fio); }
+.empresas dt { color: var(--destaque-no-escuro); font-family: var(--fonte-titulo); font-size: var(--tamanho-item); font-weight: var(--peso-titulo); line-height: var(--altura-subtitulo); }
+.empresas dd { margin-top: var(--espaco-2); max-width: var(--largura-leitura); }
+.empresas .acoes { margin-top: var(--espaco-6); }
+@media (min-width: 64rem) {
+  .empresas-lista { margin-top: var(--espaco-7); }
+  .empresas-lista > div { align-items: baseline; padding-block: 1.75rem; }
+  .empresas dt { grid-column: 1 / span 5; }
+  .empresas dd { grid-column: 6 / -1; margin-top: 0; }
+  .empresas .acoes { margin-top: var(--espaco-7); }
+}
+
+/* ---------- Como contratar ---------- */
+.passos { padding-block: var(--espaco-secao); }
+.passos-corpo { position: relative; margin-top: var(--espaco-6); }
+.passos-lista h3 { font-size: var(--tamanho-item); line-height: var(--altura-subtitulo); }
+.passos-lista p { margin-top: var(--espaco-2); }
+.passos .acoes { margin-top: var(--espaco-6); }
+.etapas-fita { display: none; }
+@media (max-width: 63.99rem) {
+  .passos-corpo { padding: 0 0 3.25rem 2.5rem; }
+  .passos-lista li + li { margin-top: var(--espaco-6); }
+  .etapas-fita-celular { position: absolute; top: 0.35rem; bottom: 3.25rem; left: 11px; width: 6px; border-radius: 3px 3px 0 0; background: var(--cor-ouro); transform-origin: top; }
+  .etapas-folha-celular { position: absolute; bottom: 0; left: 8px; width: 28px; fill: var(--cor-ouro); }
+}
+@media (min-width: 64rem) {
+  .etapas-folha-celular { display: none; }
+  .etapas-fita { display: block; width: 100%; height: auto; overflow: visible; }
+  .passos-corpo { margin-top: var(--espaco-7); }
+  .passos-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--vao-grade); margin-top: var(--espaco-5); }
+  .passos .acoes { margin-top: var(--espaco-7); }
+}
+
+/* ---------- Dúvidas ---------- */
+.duvidas { padding-block: var(--espaco-secao); }
+.duvidas-lista { margin-top: var(--espaco-5); }
+.duvidas-lista details { border-top: 1px solid var(--fio); }
+.duvidas-lista details:last-child { border-bottom: 1px solid var(--fio); }
+.duvidas-lista summary { display: flex; align-items: center; min-height: 4.25rem; padding: var(--espaco-4) 2.75rem var(--espaco-4) 0; }
+.duvidas-lista h3 { font-size: var(--tamanho-item); line-height: 1.3; text-wrap: pretty; }
+.duvidas-lista details > :not(summary) { padding-bottom: var(--espaco-5); }
+.duvidas-convite { margin-top: var(--espaco-6); }
+.duvidas-convite p { font-family: var(--fonte-titulo); font-size: var(--tamanho-item); font-weight: var(--peso-titulo); }
+@media (hover: hover) {
+  .duvidas-lista summary:hover h3 { text-decoration: underline 2px var(--cor-ouro); text-underline-offset: 0.25em; }
+}
+@media (min-width: 64rem) {
+  .duvidas .grade { grid-template-rows: auto 1fr; }
+  .duvidas .titulo-secao { grid-column: 1 / span 4; }
+  .duvidas-lista { grid-area: 1 / 5 / 3 / 13; margin-top: 0; padding-left: var(--vao-grade); }
+  .duvidas-lista details:first-child { border-top: 0; }
+  .duvidas-lista details:first-child summary { padding-top: var(--espaco-2); min-height: 3.5rem; }
+  .duvidas-convite { grid-column: 1 / span 4; }
+}

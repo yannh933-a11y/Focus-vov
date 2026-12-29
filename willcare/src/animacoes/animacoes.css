@@ -1,0 +1,78 @@
+/* Estados de apoio às animações. O conteúdo é visível por padrão: aqui só entram movimentos que
+   precisam existir antes do primeiro quadro (para não piscar) e classes ligadas pelo JavaScript. */
+
+/* Abertura no computador: cada linha do título sobe de trás de uma máscara.
+   É CSS puro para começar no primeiro quadro, sem esperar script nem fonte. */
+@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-anima='abertura-titulo'] > [data-linha] {
+    display: block;
+    clip-path: inset(-0.16em -1em -0.14em -1em); /* folga para acento e cedilha */
+  }
+
+  [data-anima='abertura-titulo'] > [data-linha] > span {
+    display: block;
+    animation: linha-sobe 900ms var(--curva-saida, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  }
+
+  [data-anima='abertura-titulo'] > [data-linha]:nth-child(2) > span { animation-delay: 80ms; }
+  [data-anima='abertura-titulo'] > [data-linha]:nth-child(3) > span { animation-delay: 160ms; }
+  [data-anima='abertura-titulo'] > [data-linha]:nth-child(4) > span { animation-delay: 240ms; }
+}
+
+/* A folha branca começa 48px abaixo já no primeiro quadro; secoes.js a traz com a rolagem. */
+@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-anima='folha-acesso'] { transform: translateY(48px); }
+}
+
+@keyframes linha-sobe {
+  from { transform: translateY(125%); }
+}
+
+/* Abertura no celular: o emblema começa apagado, como gravado na placa, e o traço o acende.
+   Se o script não chegar, ele acende sozinho. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @media (max-width: 63.99rem), (pointer: coarse) {
+    [data-emblema]:not(.emblema-pronto) svg {
+      animation: emblema-acende 400ms 1800ms ease-out backwards;
+    }
+  }
+}
+
+@keyframes emblema-acende {
+  from { opacity: 0.16; }
+}
+
+/* Tabela da farmácia: enquanto os fios animados crescem, os originais ficam transparentes. */
+.fios-ocultos,
+.fios-ocultos :is(table, tbody, tr, th, td, ul, li, dl, dt, dd, div) {
+  border-color: transparent !important;
+}
+
+.fio-animado {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: left center;
+}
+
+/* Empresas: a linha que está no centro da tela. */
+.linha-no-centro {
+  color: var(--cor-ouro-claro) !important;
+}
+
+[data-anima='linhas-empresas'] .linha-observada {
+  transition: color var(--duracao-media, 420ms) var(--curva-padrao, ease);
+}
+
+/* O Lenis cuida da rolagem suave; as duas juntas brigam. */
+html.lenis {
+  height: auto;
+  scroll-behavior: auto !important;
+}
+
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}

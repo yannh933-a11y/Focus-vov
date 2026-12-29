@@ -1,0 +1,6 @@
+/* Entrada dos estilos do site. O painel da equipe tem o seu próprio arquivo. */
+@import './tokens.css';
+@import './base.css';
+@import './componentes.css';
+@import './secoes.css';
+@import './contratar.css';
