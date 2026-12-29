@@ -51,7 +51,7 @@ const precoDe = (b) => (b.precoMensal === null ? SEM_PRECO : precoMensal(b.preco
 
 // Nas outras páginas os links do menu voltam para a inicial.
 const LINKS = [
-  ['beneficios', 'Benefícios'], ['coberturas', 'Coberturas'], ['empresas', 'Para empresas'],
+  ['beneficios', 'Benefícios'], ['coberturas', 'Coberturas'], ['empresas', 'Empresas'],
   ['como-contratar', 'Como contratar'], ['duvidas', 'Dúvidas'],
 ];
 const inicio = { '/index.html': '', '/404.html': '/' };
@@ -59,26 +59,49 @@ const raiz = (pagina) => inicio[pagina] ?? './index.html';
 const itensMenu = (pagina) => LINKS.map(([id, nome]) => `<li><a href="${raiz(pagina)}#${id}">${nome}</a></li>`).join('');
 const novaAba = '<span class="so-leitor"> (abre em outra aba)</span>';
 
-// A fonte do texto é pedida junto com o CSS, e não só depois dele: o apoio da abertura já nasce com as linhas certas.
-// A dos títulos fica de fora de propósito: pré-carregar as duas atrasou a primeira pintura (medido em 4G simulado).
-const FONTE_DO_TEXTO = '/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2';
+// A fonte é pedida junto com o CSS, e não só depois dele: o título da abertura já nasce com as linhas certas.
+const FONTE_DO_TEXTO = '/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2';
+
+// Traço simples, desenhado para o site. As animações desenham estes caminhos na entrada.
+const ICONES = {
+  telemedicina: '<rect x="2.500" y="6" width="13.500" height="12" rx="3"/><path d="m16 11 5.500-3v8L16 13"/><path d="M9.250 9.500v5M6.750 12h5"/>',
+  farmacia: '<rect x="1.500" y="8" width="21" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.200 9.200 5.600 5.600"/>',
+  vantagens: '<path d="M3 11.500V4.200C3 3.500 3.500 3 4.200 3h7.300l9 9-8.500 8.500z"/><circle cx="7.750" cy="7.750" r="1.400"/>',
+  funeraria: '<path d="M12 21.500V10.500"/><path d="M12 10.500C8 10.500 6 8 6 3.500c4 0 6 2.500 6 7Z"/><path d="M12 15.500c3.500 0 5.500-2 5.500-6-3.500 0-5.500 2-5.500 6Z"/>',
+  empresa: '<path d="M4 21V5.200L13 3v18"/><path d="M13 9h7v12"/><path d="M2 21h20"/><path d="M8 8.500v.01M8 12.500v.01M8 16.500v.01M16.500 13v.01M16.500 17v.01"/>',
+  certo: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  busca: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',
+};
+
+// Os três públicos da faixa do topo. O texto da abertura de cada um está em src/js/publico.js.
+const PUBLICOS = [['individual', 'Para você'], ['familia', 'Para a família'], ['empresa', 'Para empresas']];
+const itensFaixa = (pagina) => PUBLICOS.map(([id, nome]) => {
+  const atual = pagina === '/index.html' && id === 'individual' ? ' aria-current="true"' : '';
+  return `<li><a href="${raiz(pagina)}?para=${id}" data-publico="${id}"${atual}>${nome}</a></li>`;
+}).join('');
 
 const PECAS = {
   'fonte-do-texto': () => `<link rel="preload" href="${FONTE_DO_TEXTO}" as="font" type="font/woff2" crossorigin>`,
 
   cabecalho: (_, pagina) => `
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-  <header class="cabecalho escuro" data-cabecalho>
+  <nav class="faixa escuro" aria-label="Para quem é">
+    <div class="conteudo">
+      <ul>${itensFaixa(pagina)}</ul>
+      <a class="faixa-contato" href="${esc(linkWhatsApp(MENSAGENS.geral))}" target="_blank" rel="noopener">WhatsApp ${esc(EMPRESA.whatsappExibicao)}${novaAba}</a>
+    </div>
+  </nav>
+  <header class="cabecalho claro" data-cabecalho>
     <div class="conteudo cabecalho-linha">
-      <a class="cabecalho-logo" href="${raiz(pagina) || '#topo'}"><img src="/marca/logo-horizontal.svg" alt="WillCare, página inicial" width="171" height="46"></a>
+      <a class="cabecalho-logo" href="${raiz(pagina) || '#topo'}"><img src="/marca/logo-horizontal-escura.svg" alt="WillCare, página inicial" width="178" height="48"></a>
       <nav class="cabecalho-menu" aria-label="Principal"><ul>${itensMenu(pagina)}</ul></nav>
       <a class="botao botao-principal botao-cabecalho" href="${raiz(pagina)}#contratar">Contratar</a>
       <a class="menu-abrir" href="#rodape" data-menu-abrir>Menu</a>
     </div>
   </header>
-  <dialog class="menu escuro" id="menu" aria-label="Menu" data-lenis-prevent>
+  <dialog class="menu claro" id="menu" aria-label="Menu" data-lenis-prevent>
     <div class="conteudo cabecalho-linha">
-      <img src="/marca/logo-horizontal.svg" alt="" width="149" height="40">
+      <img src="/marca/logo-horizontal-escura.svg" alt="" width="149" height="40">
       <button type="button" class="menu-abrir" data-menu-fechar>Fechar</button>
     </div>
     <div class="conteudo menu-corpo">
@@ -122,6 +145,10 @@ const PECAS = {
     return `<a class="${classes}" href="${esc(linkWhatsApp(MENSAGENS[assunto]))}" target="_blank" rel="noopener">${esc(texto)}${novaAba}</a>`;
   },
 
+  icone: (nome) => {
+    if (!ICONES[nome]) throw new Error(`Ícone desconhecido: ${nome}`);
+    return `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nome]}</svg>`;
+  },
   emblema: () => marca('emblema').replace('<svg ', '<svg aria-hidden="true" focusable="false" '),
   'fita-etapas': () => marca('fita-etapas').replace('<svg ', '<svg class="etapas-fita" aria-hidden="true" focusable="false" '),
   anel: () => {
@@ -141,15 +168,20 @@ const PECAS = {
             <a class="botao botao-principal" href="#contratar" data-incluir="${id}">Incluir no meu pedido<span class="so-leitor">: ${esc(beneficio(id).nome)}</span></a>
             <a class="link" href="#coberturas" data-filtrar="${id}">Ver as coberturas<span class="so-leitor">: ${esc(beneficio(id).nome)}</span></a>
           </div>`,
-  // A vacinação na empresa aparece na seção Para empresas.
-  'tabela-farmacia': () => tabela('Benefícios de farmácia', beneficio('farmacia').coberturas.filter((c) => !/empresa/i.test(c.nome))),
+
+  // {{destaques:farmacia|3}}: as primeiras coberturas do benefício, cada uma com a sua condição.
+  destaques: (parametro) => {
+    const [id, quantas] = parametro.split('|');
+    const itens = beneficio(id).coberturas.slice(0, Number(quantas));
+    return `<ul class="destaques">${itens.map((c) => `<li>${PECAS.icone('certo')}<span><strong>${esc(c.nome)}</strong>${c.condicao ? `<small>${esc(c.condicao)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  },
 
   filtros: () => [{ id: 'todas', nome: 'Todas' }, ...BENEFICIOS].map(({ id, nome }, i) => `
             <label class="filtro"><input type="radio" name="filtro" value="${id}"${i ? '' : ' checked'}><span>${esc(nome)}</span></label>`).join(''),
   'total-coberturas': () => contar(BENEFICIOS.flatMap((b) => b.coberturas).length),
   coberturas: () => BENEFICIOS.map((b, i) => `
         <details class="grupo" data-grupo="${b.id}"${i ? '' : ' open'}>
-          <summary><h3 data-texto>${esc(b.nome)}</h3><span class="grupo-total" data-total>${contar(b.coberturas.length)}</span></summary>
+          <summary>${PECAS.icone(b.id)}<h3 data-texto>${esc(b.nome)}</h3><span class="grupo-total" data-total>${contar(b.coberturas.length)}</span></summary>
           <p class="grupo-parceiro">${esc(b.parceiro)}</p>${tabela(`Coberturas de ${b.nome}`, b.coberturas)}
         </details>`).join(''),
 

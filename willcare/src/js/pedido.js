@@ -271,7 +271,7 @@ export function iniciarPedido() {
       mostrarErro('perfil', '');
       atualizarPerfil();
     }
-    recado.textContent = 'Já marcamos “Para minha empresa”. Confira e continue.';
+    recado.textContent = `Já marcamos “${PERFIS.find((p) => p.id === id).nome}”. Confira e continue.`;
     aposAtalho();
   }
 
@@ -288,6 +288,11 @@ export function iniciarPedido() {
     if (novo) incluir(novo);
     if (sugestao) sugerir(sugestao);
     if (perfil) escolherPerfil(perfil);
+  });
+
+  // A faixa do topo só adianta a escolha de quem ainda não mexeu no pedido.
+  document.addEventListener('willcare:publico', ({ detail }) => {
+    if (confirmacao.hidden && !mexeu) escolherPerfil(detail.perfil);
   });
 
   // ---------- Eventos do formulário ----------

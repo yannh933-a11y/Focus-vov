@@ -4,8 +4,8 @@
   "lang": "pt-BR",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#24282d",
-  "theme_color": "#24282d",
+  "background_color": "#07454f",
+  "theme_color": "#07454f",
   "icons": [
     { "src": "marca/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "marca/icone-512.png", "sizes": "512x512", "type": "image/png" }

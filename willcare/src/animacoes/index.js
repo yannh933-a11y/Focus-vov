@@ -13,13 +13,8 @@ const REDUZIDO = '(prefers-reduced-motion: reduce)';
 
 // De cima para baixo na página: a ordem de criação é a ordem de cálculo do ScrollTrigger.
 const MODULOS = [
-  secoes.folhaAcesso,
+  secoes.icones,
   secoes.anel24h,
-  secoes.capsula,
-  secoes.tabelaFarmacia,
-  secoes.ingresso,
-  secoes.fraseVantagens,
-  secoes.funeraria,
   secoes.filtroCoberturas,
   secoes.linhasEmpresas,
   secoes.fitaEtapas,
@@ -110,10 +105,11 @@ function rolagemSuave() {
   };
 }
 
-/* A entrada do título acontece uma vez por visita. Redimensionar, girar o aparelho, dar zoom ou
+/* A entrada do título e dos atalhos acontece uma vez por visita. Redimensionar, girar o aparelho, dar zoom ou
    voltar ao topo não pode recomeçá-la (ver animacoes.css). */
-function encerrarEntradaDoTitulo() {
-  const emCurso = document.querySelector('[data-anima="abertura-titulo"]')?.getAnimations?.({ subtree: true }) ?? [];
+function encerrarEntrada() {
+  const emCurso = [...document.querySelectorAll('[data-anima="abertura-titulo"], [data-anima="atalhos"]')]
+    .flatMap((peca) => peca.getAnimations?.({ subtree: true }) ?? []);
   // "finished" também é rejeitado se a regra deixar de valer no meio: nos dois casos, acabou.
   Promise.allSettled(emCurso.map((animacao) => animacao.finished))
     .then(() => document.documentElement.classList.add('entrada-feita'));
@@ -191,7 +187,7 @@ let iniciado = false;
 export function iniciarAnimacoes() {
   if (iniciado) return;
   iniciado = true;
-  encerrarEntradaDoTitulo();
+  encerrarEntrada();
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 

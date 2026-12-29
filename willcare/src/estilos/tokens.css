@@ -1,100 +1,72 @@
-/* WillCare: tokens de design. Dono: agente de design.
-   Fontes: Montserrat é a mesma construção das letras gravadas no logo (W de vértice reto, C quase circular).
-   Atkinson Hyperlegible Next foi desenhada pelo Braille Institute para baixa visão: corpo de texto.
+/* WillCare: tokens de design.
+   Uma letra só, a Nunito: terminações redondas, x alto e algarismos sem enfeite, fácil de ler no celular.
    Só o recorte latino, que cobre o português inteiro. */
 @font-face {
-  font-family: 'Montserrat Variable';
-  src: url('../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 100 900;
+  font-family: 'Nunito Variable';
+  src: url('../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 1000;
   font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next Variable';
-  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* O zero da Atkinson é cortado, e isso confunde em "2.000 cidades" e em preço.
-   Este arquivo tem um único algarismo: o zero da própria Atkinson, sem o corte, com o mesmo peso e a
-   mesma largura dos outros. É pequeno e vai dentro do CSS. Como foi feito: fontes/gerar-zero.py */
-@font-face {
-  font-family: 'WillCare Zero';
-  src: url('./fontes/willcare-zero.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+30;
 }
 
 :root {
-  /* ---------- Cores: base ---------- */
-  --cor-grafite-fundo: #1b1e22;   /* rodapé e assistência funerária */
-  --cor-grafite: #24282d;         /* base da marca: cabeçalho e abertura */
-  --cor-grafite-placa: #2f343a;   /* superfícies elevadas sobre grafite, seção de empresas */
-  --cor-grafite-linha: #474e56;   /* fios divisórios sobre escuro (decorativo) */
+  /* ---------- Cores: base ----------
+     Azul-petróleo, verde-água e branco: água, limpeza e cuidado. De propósito, longe do verde da Unimed.
+     O dourado é do logo e fica no logo. */
+  --cor-saude: #00717b;           /* cor da marca no site: abertura, botões, links e ícones */
+  --cor-saude-escura: #005059;    /* hover e pressionado da cor da marca */
+  --cor-petroleo: #07454f;        /* faixa do topo, assistência funerária, empresas, menu */
+  --cor-petroleo-fundo: #05333b;  /* rodapé */
+  --cor-petroleo-linha: #2d6a74;  /* fios divisórios sobre escuro (decorativo) */
   --cor-branco: #ffffff;
-  --cor-nevoa: #eef0f2;           /* cinza frio das seções claras alternadas */
-  --cor-nevoa-linha: #d3d7dc;     /* fios divisórios sobre claro (decorativo) */
-  --cor-ouro: #d8b56d;            /* dourado do logo: fita, botão principal, preenchimentos */
-  --cor-ouro-claro: #f0d9a0;      /* face iluminada do metal: hover do botão, foco no escuro */
-  --cor-bronze: #735314;          /* o dourado que pode virar texto sobre claro */
-  --cor-bronze-escuro: #5c4210;   /* hover do bronze */
+  --cor-nevoa: #ebf6f5;           /* verde-água bem claro das seções alternadas */
+  --cor-nevoa-linha: #c4dedc;     /* fios divisórios sobre claro (decorativo) */
+  --cor-agua: #cdecea;            /* fundo dos ícones e dos números */
+  --cor-menta: #8fe5ce;           /* destaque e botão principal sobre escuro */
+  --cor-menta-clara: #c8f5e9;     /* hover do botão e foco no escuro; marca-texto da busca */
+  --cor-ouro: #d8b56d;            /* só no emblema e no anel de 24 horas */
 
   /* ---------- Cores: papéis em fundo escuro ----------
-     Contraste sobre             fundo    grafite   placa  */
-  --texto-no-escuro: #f4f5f6;       /* 15,3    13,6    11,5 */
-  --texto-suave-no-escuro: #b9bfc6; /*  9,0     8,0     6,8 */
-  --destaque-no-escuro: #d8b56d;    /*  8,6     7,6     6,4 */
-  --link-no-escuro: #f0d9a0;        /* 12,1    10,7     9,1 */
-  --erro-no-escuro: #ffb4a6;        /*  9,8     8,7     7,4 */
-  --sucesso-no-escuro: #9fd8b4;     /* 10,3     9,2     7,7 */
-  --borda-campo-no-escuro: #7f878f; /*  4,6     4,1     3,5  (mínimo 3 para contorno) */
+     Contraste sobre               fundo  petróleo  saúde */
+  --texto-no-escuro: #ffffff;       /* 13,6   10,6   5,8 */
+  --texto-suave-no-escuro: #d3ecea; /* 11,0    8,6   4,6 */
+  --destaque-no-escuro: #8fe5ce;    /*  9,2    7,2   3,9 (sobre saúde, só em corpo grande) */
+  --link-no-escuro: #c8f5e9;        /* 11,5    9,0   4,9 */
+  --borda-campo-no-escuro: #8dc0c1; /*  6,8    5,3   2,9 (decorativo sobre saúde) */
 
   /* ---------- Cores: papéis em fundo claro ----------
-     Contraste sobre             branco   névoa */
-  --texto-no-claro: #1f2327;        /* 15,8    13,8 */
-  --texto-suave-no-claro: #4b525a;  /*  7,9     6,9 */
-  --destaque-no-claro: #735314;     /*  7,1     6,2 */
-  --link-no-claro: #735314;         /*  7,1     6,2 */
-  --erro-no-claro: #a5261a;         /*  7,3     6,4 */
-  --sucesso-no-claro: #1f6b42;      /*  6,5     5,7 */
-  --borda-campo-no-claro: #79818a;  /*  4,0     3,5  (mínimo 3 para contorno) */
-  /* PROIBIDO: --cor-ouro como texto, ícone informativo ou contorno de campo sobre claro (1,9 no branco). */
+     Contraste sobre             branco   névoa   água */
+  --texto-no-claro: #12343a;        /* 13,3     12,1    10,6 */
+  --texto-suave-no-claro: #42616a;  /*  6,7      6,0     5,3 */
+  --link-no-claro: #00717b;         /*  5,8      5,2     4,6 */
+  --erro-no-claro: #a5261a;         /*  7,3      6,6     5,8 */
+  --borda-campo-no-claro: #64858c;  /*  4,0      3,6     3,2 (mínimo 3 para contorno) */
 
-  /* ---------- Cores: botão principal ---------- */
-  --botao-fundo: #d8b56d;
-  --botao-fundo-ativo: #f0d9a0;     /* hover e pressionado */
-  --botao-texto: #1f2327;           /* 8,1 sobre ouro; 11,4 sobre ouro claro */
+  /* ---------- Família ---------- */
+  --fonte-titulo: 'Nunito Variable', 'Nunito', 'Segoe UI', sans-serif;
+  --fonte-texto: 'Nunito Variable', 'Nunito', 'Segoe UI', sans-serif;
 
-  /* ---------- Famílias ---------- */
-  --fonte-titulo: 'Montserrat Variable', 'Montserrat', 'Trebuchet MS', sans-serif;
-  --fonte-texto: 'WillCare Zero', 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
-
-  --peso-texto: 400;
-  --peso-texto-forte: 650;
-  --peso-titulo: 640;       /* o peso das letras do logo */
-  --peso-titulo-leve: 480;  /* frases longas em corpo grande */
+  --peso-texto: 460;
+  --peso-texto-forte: 700;
+  --peso-titulo: 800;
 
   /* ---------- Escala fluida (390px -> 1440px) ---------- */
   --tamanho-nota: 1rem;                                       /* 16: só condição, ajuda e rodapé */
   --tamanho-corpo: clamp(1.125rem, 1.102rem + 0.1vw, 1.1875rem); /* 18 -> 19 */
   --tamanho-apoio: clamp(1.1875rem, 1.095rem + 0.38vw, 1.4375rem); /* 19 -> 23: apoio de título */
   --tamanho-item: clamp(1.25rem, 1.157rem + 0.38vw, 1.5rem);  /* 20 -> 24: item forte, pergunta */
-  --tamanho-h3: clamp(1.5rem, 1.268rem + 0.95vw, 2.125rem);   /* 24 -> 34 */
-  --tamanho-h2: clamp(1.8125rem, 1.38rem + 1.77vw, 2.975rem); /* 29 -> 47,6 */
-  --tamanho-h1: clamp(1.9rem, 1.42rem + 3.14vw, 4.25rem);     /* 35 -> 68 */
+  --tamanho-h3: clamp(1.4375rem, 1.28rem + 0.62vw, 1.8125rem); /* 23 -> 29 */
+  --tamanho-h2: clamp(1.75rem, 1.42rem + 1.36vw, 2.625rem); /* 28 -> 42 */
+  --tamanho-h1: clamp(2.125rem, 1.6rem + 2.2vw, 3.625rem);  /* 34 -> 58 */
   --tamanho-numero: clamp(3.5rem, 2.36rem + 4.67vw, 6.5rem);  /* 56 -> 104: "24 horas" */
 
   --altura-titulo: 1.08;
   --altura-subtitulo: 1.2;
   --altura-corpo: 1.6;
   --altura-nota: 1.5;
-  --aperto-h1: -0.025em;
-  --aperto-h2: -0.018em;
-  --aperto-h3: -0.01em;
+  --aperto-h1: -0.02em;
+  --aperto-h2: -0.012em;
+  --aperto-h3: -0.006em;
 
   /* ---------- Espaços (base 4) ---------- */
   --espaco-1: 0.25rem;
@@ -106,7 +78,7 @@
   --espaco-7: 3rem;
   --espaco-8: 4rem;
   --espaco-9: 6rem;
-  --espaco-secao: clamp(4rem, 2.7rem + 5.35vw, 7.5rem);       /* 64 -> 120 */
+  --espaco-secao: clamp(3.5rem, 2.6rem + 3.6vw, 6rem);        /* 56 -> 96 */
   --espaco-secao-curta: clamp(3rem, 2.25rem + 3vw, 5rem);     /* 48 -> 80 */
 
   /* ---------- Larguras e grade ---------- */
@@ -115,25 +87,26 @@
   --largura-leitura: 38rem;      /* cerca de 65 a 70 caracteres */
   --largura-formulario: 44rem;
   --vao-grade: clamp(1rem, 0.35rem + 2.65vw, 2.5rem);
-  --altura-cabecalho: 4rem;      /* 76px a partir de 1024px, ver fim do arquivo */
+  --altura-faixa: 3rem;          /* faixa Para você / família / empresas: rola com a página */
+  --altura-cabecalho: 4rem;      /* 80px a partir de 1024px, ver fim do arquivo */
   --altura-barra-celular: 4.75rem;
   --alvo-toque: 3rem;            /* 48px, mínimo de qualquer controle */
   --altura-botao: 3.5rem;        /* 56px */
 
-  /* ---------- Raios: cada um tem um papel, vindos do logo ---------- */
-  --raio-pequeno: 0.375rem;      /* 6: canto interno da cruz. Campos, filtros, opções */
-  --raio-medio: 0.75rem;         /* 12: botões */
-  --raio-grande: 1.5rem;         /* 24: canto externo da cruz. Só a folha do formulário e o menu */
-  /* Seções, listas e tabelas não têm raio. */
+  /* ---------- Raios ---------- */
+  --raio-pequeno: 0.625rem;      /* 10: campos e opções */
+  --raio-medio: 1rem;            /* 16: fundo dos ícones, cartões de cobertura e de dúvida */
+  --raio-grande: 1.5rem;         /* 24: cartões de benefício, atalhos e folha do formulário */
+  --raio-botao: 99rem;           /* botões e filtros: sempre em pílula */
 
-  /* ---------- Sombras: relevo de metal, luz vinda de cima ---------- */
-  --sombra-botao: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(16 19 22 / 0.35);
-  --sombra-folha: 0 1px 2px rgb(31 35 39 / 0.08), 0 24px 48px -24px rgb(31 35 39 / 0.28);
-  --sombra-barra: 0 -1px 0 rgb(71 78 86 / 1), 0 -12px 24px -12px rgb(16 19 22 / 0.5);
+  /* ---------- Sombras: petróleo, nunca cinza ---------- */
+  --sombra-folha: 0 1px 2px rgb(5 51 59 / 0.08), 0 20px 40px -20px rgb(5 51 59 / 0.3);
+  --sombra-atalho: 0 10px 30px -8px rgb(5 51 59 / 0.28);
+  --sombra-barra: 0 -1px 0 var(--cor-nevoa-linha), 0 -12px 24px -14px rgb(5 51 59 / 0.35);
 
   /* ---------- Foco: 3px, sempre com respiro ---------- */
-  --foco-no-escuro: #f0d9a0;
-  --foco-no-claro: #1f2327;
+  --foco-no-escuro: #c8f5e9;
+  --foco-no-claro: #12343a;
   --foco-espessura: 3px;
   --foco-respiro: 3px;
 
@@ -159,7 +132,7 @@
 }
 
 @media (min-width: 64rem) {
-  :root { --altura-cabecalho: 4.75rem; }
+  :root { --altura-cabecalho: 5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

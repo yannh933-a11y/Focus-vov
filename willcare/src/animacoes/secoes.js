@@ -8,42 +8,7 @@ import { desenharEmblema, mascararComTraco, tracar } from './emblema-traco.js';
 const gancho = (nome) => document.querySelector(`[data-anima="${nome}"]`);
 const visivel = (elemento) => elemento.getClientRects().length > 0;
 
-/* Prepara um traço para ser desenhado. A parte do caminho que fica fora da janela não conta:
-   o desenho começa na borda visível. Os valores são funções para refazer a conta ao redimensionar. */
-function traco(caminho) {
-  const total = caminho.getTotalLength();
-  // Percorrer o caminho é caro: guarda os pontos e, ao redimensionar, só refaz a projeção na tela.
-  const pontos = [];
-  const inicioVisivel = () => {
-    const matriz = caminho.getScreenCTM();
-    const largura = document.documentElement.clientWidth;
-    if (!matriz) return 0;
-    for (let i = 0, d = 0; d < total; i += 1, d += 20) {
-      pontos[i] ??= caminho.getPointAtLength(d);
-      const { x } = pontos[i].matrixTransform(matriz);
-      if (x > -20 && x < largura + 20) return d;
-    }
-    return 0;
-  };
-  return [
-    // Folga de 10 no vão: sem ela sobra um risquinho na ponta antes de começar.
-    { strokeDasharray: `${total} ${total + 40}`, strokeDashoffset: () => total + 10 - inicioVisivel() },
-    { strokeDashoffset: 0 },
-  ];
-}
-
 const jaPassou = (elemento) => elemento.getBoundingClientRect().bottom < 0;
-
-/* A folha branca sobe ao encontro da pessoa durante a primeira rolagem. */
-export function folhaAcesso({ computador }) {
-  const folha = gancho('folha-acesso');
-  if (!folha || !computador) return;
-  gsap.fromTo(folha, { y: 48 }, {
-    y: 0,
-    ease: 'none',
-    scrollTrigger: { start: 0, end: () => Math.max(1, window.innerHeight * 0.4), scrub: true, invalidateOnRefresh: true },
-  });
-}
 
 /* O anel se fecha como um mostrador, do losango ao losango. */
 export function anel24h({ computador }) {
@@ -77,137 +42,26 @@ export function anel24h({ computador }) {
   return mascara.retirar;
 }
 
-/* Farmácia: a fita entra pela borda da tela, contorna meia cápsula, e a outra metade se enche. */
-export function capsula({ computador }) {
-  const svg = gancho('capsula');
-  if (!svg || !computador || jaPassou(svg)) return;
-  const linha = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: { trigger: svg, start: 'top 85%', end: 'center 66%', scrub: 0.5, invalidateOnRefresh: true },
-  });
-  const [de, para] = traco(svg.querySelector('[data-fita]'));
-  linha.fromTo(svg.querySelector('[data-fita]'), de, { ...para, duration: 0.72 }, 0);
-  const [vazia, cheia] = traco(svg.querySelector('[data-enche]'));
-  linha.fromTo(svg.querySelector('[data-enche]'), { ...vazia, strokeDashoffset: parseFloat(vazia.strokeDasharray) + 10 }, { ...cheia, duration: 0.3 }, 0.7);
-}
-
-/* Vantagens: a fita contorna o ingresso, cruza sobre si mesma e termina em folha, como no logo. */
-export function ingresso({ computador }) {
-  const svg = gancho('ingresso');
-  if (!svg || !computador || jaPassou(svg)) return;
-  const parte = (nome) => svg.querySelector(`[data-${nome}]`);
-  const linha = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: { trigger: svg, start: 'top 88%', end: 'center 64%', scrub: 0.5, invalidateOnRefresh: true },
-  });
-  const desenhar = (nome, duration, quando) => {
-    const [de, para] = traco(parte(nome));
-    linha.fromTo(parte(nome), de, { ...para, duration }, quando);
-  };
-  desenhar('fita', 0.76, 0);
-  linha.fromTo(parte('picote'), { opacity: 0 }, { opacity: 1, duration: 0.14 }, 0.6);
-  desenhar('haste', 0.1, 0.76);
-  desenhar('vao', 0.05, 0.79);
-  const svgOrigin = '22 -48';
-  linha.fromTo(parte('ponta'), { scale: 0, rotation: -28, svgOrigin }, { scale: 1, rotation: 0, svgOrigin, duration: 0.16, ease: 'back.out(1.3)' }, 0.85);
-}
-
-/* Os fios da tabela crescem da esquerda, um após o outro. São cópias por cima; no fim voltam os originais. */
-export function tabelaFarmacia({ computador }) {
-  const tabela = gancho('tabela-farmacia');
-  if (!tabela || !computador || jaPassou(tabela)) return;
-  const linhas = [...tabela.querySelectorAll('tr, li, [data-linha-tabela]')].filter(visivel);
-  if (!linhas.length) return;
-
-  const lerFio = (linha, lado) => {
-    for (const elemento of [linha, ...linha.children]) {
-      const estilo = getComputedStyle(elemento);
-      const espessura = parseFloat(estilo[`border${lado}Width`]);
-      if (espessura > 0 && estilo[`border${lado}Style`] !== 'none') return { espessura, cor: estilo[`border${lado}Color`] };
-    }
-    return null;
-  };
-  const fios = linhas.flatMap((linha) => ['Top', 'Bottom'].map((lado) => ({ linha, lado, ...lerFio(linha, lado) }))).filter((f) => f.espessura);
-  if (!fios.length) return;
-
-  let camada;
-  const limpar = () => {
-    tabela.classList.remove('fios-ocultos');
-    camada?.remove();
-    camada = null;
-  };
-  tabela.classList.add('fios-ocultos');
-
-  ScrollTrigger.create({
-    trigger: tabela,
-    start: 'top 78%',
-    once: true,
-    onEnter: () => {
-      camada = document.createElement('div');
-      camada.setAttribute('aria-hidden', 'true');
-      Object.assign(camada.style, { position: 'absolute', left: 0, top: 0, width: 0, height: 0 });
-      document.body.append(camada);
-      const origem = camada.getBoundingClientRect();
-      const vistos = new Set();
-      const riscos = fios.flatMap(({ linha, lado, espessura, cor }) => {
-        const r = linha.getBoundingClientRect();
-        const y = lado === 'Top' ? r.top : r.bottom - espessura;
-        const chave = Math.round(y);
-        if (vistos.has(chave) || vistos.has(chave - 1) || vistos.has(chave + 1)) return [];
-        vistos.add(chave);
-        const risco = document.createElement('span');
-        risco.className = 'fio-animado';
-        Object.assign(risco.style, {
-          left: `${r.left - origem.left}px`,
-          top: `${y - origem.top}px`,
-          width: `${r.width}px`,
-          height: `${espessura}px`,
-          background: cor,
-        });
-        camada.append(risco);
-        return [risco];
-      });
-      gsap.from(riscos, { scaleX: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out', onComplete: limpar });
-    },
-  });
-  return limpar;
-}
-
-/* As palavras ganham força conforme a leitura avança. Nunca ficam abaixo do contraste mínimo. */
-export function fraseVantagens({ computador }) {
-  const frase = gancho('frase-vantagens');
-  if (!frase || !computador) return;
-  const original = [...frase.childNodes].map((no) => no.cloneNode(true));
-  const palavras = [];
-  const caminhar = (no) => {
-    [...no.childNodes].forEach((filho) => {
-      if (filho.nodeType === Node.ELEMENT_NODE) return caminhar(filho);
-      if (filho.nodeType !== Node.TEXT_NODE || !filho.data.trim()) return;
-      const pedaco = document.createDocumentFragment();
-      filho.data.split(/(\s+)/).forEach((texto) => {
-        if (!texto.trim()) return pedaco.append(texto);
-        const palavra = document.createElement('span');
-        palavra.textContent = texto;
-        palavras.push(palavra);
-        pedaco.append(palavra);
-      });
-      filho.replaceWith(pedaco);
+/* Benefícios: o ícone de cada cartão se desenha quando o cartão chega. */
+export function icones({ computador }) {
+  const grade = gancho('icones');
+  if (!grade || !computador) return;
+  grade.querySelectorAll('h3 .icone').forEach((icone) => {
+    if (jaPassou(icone)) return;
+    const tracos = [...icone.children].filter((forma) => forma.getTotalLength() > 0.1);
+    const linha = gsap.timeline({ scrollTrigger: { trigger: icone, start: 'top 84%', once: true } });
+    tracos.forEach((forma, i) => {
+      const comprimento = forma.getTotalLength();
+      linha.fromTo(
+        forma,
+        { strokeDasharray: `${comprimento} ${comprimento + 4}`, strokeDashoffset: comprimento + 2 },
+        { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' },
+        i * 0.22,
+      );
     });
-  };
-  caminhar(frase);
-  gsap.set(palavras, { opacity: 0.64 });
-  gsap.to(palavras, {
-    opacity: 1,
-    ease: 'none',
-    duration: 0.3,
-    stagger: 0.1,
-    scrollTrigger: { trigger: frase, start: 'top 88%', end: 'bottom 72%', scrub: 0.3 },
+    linha.from(icone.parentElement, { scale: 0.7, duration: 0.7, ease: 'back.out(1.8)', clearProps: 'transform' }, 0);
   });
-  return () => frase.replaceChildren(...original);
 }
-
-/* Assistência funerária: nenhum movimento, por respeito. A função existe para deixar a decisão explícita. */
-export function funeraria() {}
 
 /* Coberturas: ao filtrar, o que fica anda até o novo lugar e o que chega aparece. */
 export function filtroCoberturas({ computador, signal }) {
@@ -215,8 +69,11 @@ export function filtroCoberturas({ computador, signal }) {
   if (!lista) return;
   const itens = () => [...lista.querySelectorAll('tbody tr, summary, .grupo-parceiro, .nota')].filter(visivel);
   const medir = () => {
-    const base = lista.getBoundingClientRect().top;
-    return new Map(itens().map((item) => [item, item.getBoundingClientRect().top - base]));
+    const base = lista.getBoundingClientRect();
+    return new Map(itens().map((item) => {
+      const { left, top } = item.getBoundingClientRect();
+      return [item, { x: left - base.left, y: top - base.top }];
+    }));
   };
   let antes = null;
   let tween;
@@ -237,19 +94,21 @@ export function filtroCoberturas({ computador, signal }) {
     const depois = medir();
     const novos = [];
     const mudados = [];
-    depois.forEach((topo, item) => {
+    depois.forEach((lugar, item) => {
       if (!antes.has(item)) return novos.push(item);
-      const distancia = antes.get(item) - topo;
-      if (Math.abs(distancia) < 1) return undefined;
+      const x = antes.get(item).x - lugar.x; // no computador são duas colunas
+      const y = antes.get(item).y - lugar.y;
+      const distancia = Math.hypot(x, y);
+      if (distancia < 1) return undefined;
       // Longe demais para o olho acompanhar: aparece no lugar, sem atravessar a tela.
-      return Math.abs(distancia) > 360 ? novos.push(item) : mudados.push([item, distancia]);
+      return distancia > 360 ? novos.push(item) : mudados.push([item, { x, y }]);
     });
     antes = null;
     if (!novos.length && !mudados.length) return;
     const duration = computador ? 0.22 : 0.12;
     tween = gsap.timeline({ defaults: { duration, ease: 'power2.out' } });
     if (computador) {
-      mudados.forEach(([item, distancia]) => tween.fromTo(item, { y: distancia }, { y: 0, clearProps: 'transform' }, 0));
+      mudados.forEach(([item, de]) => tween.fromTo(item, de, { x: 0, y: 0, clearProps: 'transform' }, 0));
     }
     if (novos.length) tween.fromTo(novos, { opacity: 0 }, { opacity: 1, clearProps: 'opacity' }, 0);
   }, { signal });

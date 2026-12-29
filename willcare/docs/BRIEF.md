@@ -14,20 +14,20 @@ Referência de estrutura: site da Unimed. Isso quer dizer acesso rápido ao que 
 
 ## Direção de arte
 
-**Conceito:** o logo é um emblema de metal em relevo, em que uma fita dourada forma o W, atravessa a cruz e vira folha. O site é feito desse mesmo material: grafite fosco, metal escovado e uma única fita que liga tudo.
+**Conceito:** um portal de saúde claro e direto, em azul-petróleo e verde-água, com o emblema dourado do logo como única peça de metal. (Mudou em 29/12/2026 a pedido do cliente, que não gostou da letra, da organização e do grafite com dourado da primeira versão e pediu a organização da Unimed com cores de saúde.)
 
 **Onde está a ousadia (um lugar só):** o emblema. No computador ele é um objeto 3D de verdade (Three.js, extrudado a partir do SVG do logo). O resto é calmo e disciplinado.
 
-- Cores: preto e dourado conforme o logo (`docs/logo-original.jpg`). Grafite do logo como base, não preto puro. Seções claras em cinza frio ou branco para leitura longa; NÃO usar creme/bege. Dourado sólido, sem dourado em texto pequeno sobre claro (usar bronze escuro com contraste AA).
+- Cores: azul-petróleo, verde-água e branco. Longe do verde da Unimed, para as marcas não se confundirem. O dourado fica só no logo, no emblema e no losango do anel. NÃO usar creme nem bege.
 - Tipografia: no máximo 2 famílias, via `@fontsource` (npm), com personalidade que combine com as letras geométricas largas do logo. Não usar Inter, Roboto, Playfair, Cormorant nem mono. Corpo de no mínimo 18px.
 - Evitar: rótulo em caixa-alta espaçada acima de título, "→" em botão, textos ligados por "·", palavra única destacada com outra cor no título, cartões arredondados idênticos repetidos, três cards com ícone em sequência, degradê decorativo, fade-up em toda seção, numeração em algo que não é sequência.
 - Celular é composição própria, não o desktop encolhido.
 
 ## Mapa da página inicial (`index.html`)
 
-1. Cabeçalho: logo, Benefícios, Coberturas, Para empresas, Como contratar, Dúvidas, botão "Contratar". No celular: menu e barra fixa inferior com "Contratar" e "WhatsApp".
+1. Faixa "Para você, Para a família, Para empresas", que adapta a abertura. Cabeçalho: logo, Benefícios, Coberturas, Empresas, Como contratar, Dúvidas, botão "Contratar". No celular: menu e barra fixa inferior com "Contratar" e "WhatsApp".
 2. Abertura: título "Médico, farmácia e amparo para toda a família." (pode ser lapidado), apoio curto, "Contratar" e "Falar no WhatsApp", emblema.
-3. Acesso rápido, colado à abertura: "Do que você precisa?" com quatro atalhos em linguagem de gente (falar com um médico, pagar menos no remédio, amparo funerário, benefícios para minha empresa).
+3. Acesso rápido, colado à abertura: "Do que você precisa?" com cinco atalhos em linguagem de gente (falar com um médico, pagar menos no remédio, clube de vantagens, assistência funerária, benefícios para minha empresa).
 4. Benefícios (`#beneficios`): os quatro do catálogo, cada um com peso visual próprio. A assistência funerária pede tom sóbrio.
 5. Coberturas (`#coberturas`): responde a dúvida mais comum, "quais as coberturas?". Busca + filtro por benefício, cada item com a sua condição visível.
 6. Empresas (`#empresas`): menos faltas, apoio psicológico e psiquiátrico que ajuda na adequação à NR-1, benefício farmácia, vacinação, telemedicina com a marca da empresa.

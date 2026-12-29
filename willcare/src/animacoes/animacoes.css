@@ -21,9 +21,20 @@
   html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha]:nth-child(4) > span { animation-delay: 240ms; }
 }
 
-/* A folha branca começa 48px abaixo já no primeiro quadro; secoes.js a traz com a rolagem. */
+/* Atalhos no computador: chegam um depois do outro, por cima da abertura. */
 @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  [data-anima='folha-acesso'] { transform: translateY(48px); }
+  html:not(.entrada-feita) [data-anima='atalhos'] > li {
+    animation: atalho-sobe 800ms var(--curva-saida, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+    animation-delay: calc(320ms + 70ms * var(--ordem, 0));
+  }
+  [data-anima='atalhos'] > li:nth-child(2) { --ordem: 1; }
+  [data-anima='atalhos'] > li:nth-child(3) { --ordem: 2; }
+  [data-anima='atalhos'] > li:nth-child(4) { --ordem: 3; }
+  [data-anima='atalhos'] > li:nth-child(5) { --ordem: 4; }
+}
+
+@keyframes atalho-sobe {
+  from { opacity: 0; transform: translateY(56px); }
 }
 
 @keyframes linha-sobe {
@@ -48,19 +59,7 @@
   from { opacity: 0.16; }
 }
 
-/* Tabela da farmácia: enquanto os fios animados crescem, os originais ficam transparentes. */
-.fios-ocultos,
-.fios-ocultos :is(table, tbody, tr, th, td, ul, li, dl, dt, dd, div) {
-  border-color: transparent !important;
-}
-
-.fio-animado {
-  position: absolute;
-  pointer-events: none;
-  transform-origin: left center;
-}
-
-/* Empresas: a linha no centro da tela acende (fio dourado, necessidade maior) e as outras recuam. */
+/* Empresas: a linha no centro da tela acende (fio verde-água, necessidade maior) e as outras recuam. */
 .linha-observada {
   position: relative;
 }
@@ -70,7 +69,7 @@
   position: absolute;
   inset: -2px 0 auto;
   height: 3px;
-  background: var(--cor-ouro);
+  background: var(--cor-menta);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 700ms var(--curva-saida, ease-out);
@@ -86,7 +85,7 @@
 }
 
 .linha-ativa::before { transform: none; }
-.linha-ativa dt { transform: scale(1.14); color: var(--cor-ouro-claro) !important; }
+.linha-ativa dt { transform: scale(1.1); color: var(--cor-menta-clara) !important; }
 :has(> .linha-ativa) > .linha-observada:not(.linha-ativa) dd { opacity: 0.68; }
 
 /* O Lenis cuida da rolagem suave; as duas juntas brigam. */

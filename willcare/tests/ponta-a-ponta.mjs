@@ -272,6 +272,25 @@ describe('site da WillCare', { concurrency: 4 }, () => {
     assert.equal(await page.locator('input[name="perfil"]:checked').getAttribute('value'), 'empresa');
   });
 
+  caso('faixa do topo: troca a abertura, adianta o perfil e pode ser compartilhada', COMPUTADOR, async (page, aba) => {
+    const faixa = page.getByRole('navigation', { name: 'Para quem é' });
+    const titulo = page.locator('#titulo-abertura');
+    assert.match(await texto(titulo), /cuidar de você\.$/);
+    assert.equal(await page.locator('input[name="perfil"]:checked').count(), 0, 'sem escolha, nada vem marcado');
+    await faixa.getByRole('link', { name: 'Para empresas' }).click();
+    assert.match(await texto(titulo), /a sua equipe\.$/);
+    assert.equal(await faixa.locator('[aria-current]').textContent(), 'Para empresas');
+    assert.equal(await page.locator('input[name="perfil"]:checked').getAttribute('value'), 'empresa');
+    assert.match(page.url(), /[?&]para=empresa/);
+
+    const outra = await aba.newPage();
+    await outra.goto(`${base}/privacidade.html`);
+    await outra.getByRole('navigation', { name: 'Para quem é' }).getByRole('link', { name: 'Para a família' }).click();
+    await outra.locator('#titulo-abertura', { hasText: 'toda a família.' }).waitFor();
+    assert.equal(await outra.locator('input[name="perfil"]:checked').getAttribute('value'), 'familia');
+    await outra.close();
+  });
+
   caso('menu do celular: abre, prende o foco, fecha com Esc e leva à seção', CELULAR, async (page) => {
     const abrir = page.locator('.cabecalho').getByRole('button', { name: 'Menu' });
     const menu = page.locator('#menu');

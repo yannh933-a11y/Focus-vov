@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>WillCare: telemedicina, farmácia, vantagens e assistência funerária</title>
   <meta name="description" content="Telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária para você, sua família ou sua empresa, em todo o Brasil. Contrate pela WillCare.">
-  <meta name="theme-color" content="#24282d">
+  <meta name="theme-color" content="#07454f">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="WillCare">
@@ -26,124 +26,104 @@
       <div class="conteudo grade">
         <div class="abertura-emblema" data-emblema aria-hidden="true">{{emblema}}</div>
         <div class="abertura-texto">
-          <h1 id="titulo-abertura" data-anima="abertura-titulo"><span data-linha><span>Médico, farmácia</span></span> <span data-linha><span>e&nbsp;amparo para</span></span> <span data-linha><span>toda&nbsp;a&nbsp;família.</span></span></h1>
-          <p class="apoio">A WillCare reúne telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária. Para você, sua família ou sua empresa, em todo o Brasil e sem limite de idade para aderir.</p>
+          <h1 id="titulo-abertura" data-anima="abertura-titulo"><span data-linha><span>Médico, farmácia</span></span> <span data-linha><span>e&nbsp;amparo para</span></span> <span data-linha><span data-publico-fim>cuidar de você.</span></span></h1>
+          <p class="apoio" data-publico-apoio aria-live="polite">A WillCare reúne telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária, em todo o Brasil e sem limite de idade para aderir.</p>
           <div class="acoes" data-acoes-abertura>
-            <a class="botao botao-principal" href="#contratar">Contratar</a>
+            <a class="botao botao-principal" href="#contratar" data-publico-botao>Contratar</a>
             {{whatsapp:geral|Falar no WhatsApp|botao botao-secundario}}
           </div>
         </div>
       </div>
     </section>
 
-    <section class="acesso" aria-labelledby="titulo-acesso">
-      <div class="acesso-folha claro grade" data-anima="folha-acesso">
-        <h2 id="titulo-acesso">Do que você precisa?</h2>
-        <ul class="acesso-lista">
-          <li><a href="#telemedicina" data-sugerir="telemedicina"><strong>Falar com um médico</strong><span>Por vídeo, a qualquer dia e hora</span></a></li>
-          <li><a href="#farmacia" data-sugerir="farmacia"><strong>Pagar menos no remédio</strong><span>Na Droga Raia e na Drogasil</span></a></li>
-          <li><a href="#funeraria" data-sugerir="funeraria"><strong>Amparo na hora da perda</strong><span>Assistência funerária para a família</span></a></li>
-          <li><a href="#empresas" data-perfil="empresa"><strong>Benefícios para minha empresa</strong><span>Saúde e farmácia para a equipe</span></a></li>
+    <section class="acesso claro" aria-labelledby="titulo-acesso">
+      <div class="conteudo">
+        <h2 class="so-leitor" id="titulo-acesso">Do que você precisa?</h2>
+        <ul class="acesso-lista" data-anima="atalhos">
+          <li><a href="#telemedicina" data-sugerir="telemedicina"><span class="icone-fundo">{{icone:telemedicina}}</span><strong>Falar com um médico</strong><span>Por vídeo, a qualquer hora</span></a></li>
+          <li><a href="#farmacia" data-sugerir="farmacia"><span class="icone-fundo">{{icone:farmacia}}</span><strong>Pagar menos no remédio</strong><span>Droga Raia e Drogasil</span></a></li>
+          <li><a href="#vantagens" data-sugerir="vantagens"><span class="icone-fundo">{{icone:vantagens}}</span><strong>Clube de vantagens</strong><span>Descontos e cashback</span></a></li>
+          <li><a href="#funeraria" data-sugerir="funeraria"><span class="icone-fundo">{{icone:funeraria}}</span><strong>Assistência funerária</strong><span>Amparo na hora da perda</span></a></li>
+          <li><a href="#empresas" data-perfil="empresa"><span class="icone-fundo">{{icone:empresa}}</span><strong>Benefícios para minha empresa</strong><span>Saúde para a equipe</span></a></li>
         </ul>
       </div>
     </section>
 
-    <section id="beneficios" aria-labelledby="titulo-beneficios">
-      <h2 class="so-leitor" id="titulo-beneficios">Benefícios</h2>
+    <section class="beneficios claro" id="beneficios" aria-labelledby="titulo-beneficios">
+      <div class="conteudo">
+        <h2 class="titulo-secao" id="titulo-beneficios">Escolha um benefício ou combine&nbsp;vários</h2>
 
-      <article class="telemedicina claro" id="telemedicina" aria-labelledby="titulo-telemedicina">
-        <div class="conteudo grade">
-          <div class="telemedicina-texto">
-            <h3 class="titulo-secao" id="titulo-telemedicina">Um médico por vídeo, a&nbsp;qualquer dia e hora</h3>
-            <p>Consulta com clínico geral sem sair de casa. Quando o médico indicar, a receita, o atestado e o pedido de exame chegam por <span class="junto">e-mail</span> ou SMS.</p>
-            <p>Também há consultas com especialistas, com agendamento, sessões de psicologia e consultas de nutrição, conforme o plano contratado.</p>
-            {{preco:telemedicina}}{{acoes:telemedicina}}
-            <p class="nota">Prestado pela Rapidoc. Telemedicina não é plano de saúde.</p>
-          </div>
-          <div class="anel" data-anima="anel-24h">
-            <div class="anel-mostrador">{{anel}}<p class="anel-numero">24h</p></div>
-            <p class="anel-legenda">clínico geral por vídeo, todos os dias</p>
-          </div>
-        </div>
-      </article>
+        <div class="beneficios-grade" data-anima="icones">
+          <article class="beneficio telemedicina" id="telemedicina" aria-labelledby="titulo-telemedicina">
+            <div class="telemedicina-texto">
+              <h3 id="titulo-telemedicina"><span class="icone-fundo" aria-hidden="true">{{icone:telemedicina}}</span>Um médico por vídeo, a&nbsp;qualquer dia e hora</h3>
+              <p>Consulta com clínico geral sem sair de casa. Quando o médico indicar, a receita, o atestado e o pedido de exame chegam por <span class="junto">e-mail</span> ou SMS.</p>
+              <p>Também há consultas com especialistas, com agendamento, sessões de psicologia e consultas de nutrição, conforme o plano contratado.</p>
+              {{preco:telemedicina}}{{acoes:telemedicina}}
+              <p class="nota">Prestado pela Rapidoc. Telemedicina não é plano de saúde.</p>
+            </div>
+            <div class="anel" data-anima="anel-24h">
+              <div class="anel-mostrador">{{anel}}<p class="anel-numero">24h</p></div>
+              <p class="anel-legenda">clínico geral por vídeo, todos os dias</p>
+            </div>
+          </article>
 
-      <article class="farmacia claro" id="farmacia" aria-labelledby="titulo-farmacia">
-        <div class="conteudo grade">
-          <svg class="farmacia-capsula" data-anima="capsula" viewBox="0 0 660 520" aria-hidden="true" focusable="false">
-          <path data-fita d="M1500 287.4H807.6C707.6 287.4 667.6 411.4 567.6 411.4C487.6 411.4 463.6 339.4 377.6 339.4A112 112 0 0 0 308.6 363.1L228.3 425.9A92 92 0 0 1 115.0 280.9L239.5 183.7"/>
-          <mask id="capsula-enche" maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="520"><path data-enche d="M296.1 256.2L491.5 103.5"/></mask>
-          <path data-metade d="M252.6 158.2L342.4 88.0A104 104 0 0 1 470.5 251.9L380.6 322.1Q310.3 245.1 252.6 158.2ZM309.3 172.3C334.1 132.6 377.9 100.9 434.6 115.0C387.7 113.5 344.3 142.4 309.3 172.3Z" mask="url(#capsula-enche)"/>
-          </svg>
-          <h3 class="titulo-secao" id="titulo-farmacia">Pague menos no remédio, na&nbsp;Droga Raia e na Drogasil</h3>
-          <p class="farmacia-texto">O desconto vale para medicamentos genéricos e de marca, pelo convênio Univers. O percentual depende do plano contratado.</p>
-          <div class="farmacia-tabela" data-anima="tabela-farmacia">{{tabela-farmacia}}
-          </div>
-          <div class="farmacia-acoes">
-            {{preco:farmacia}}{{acoes:farmacia}}
-            <p class="nota">Benefício da RD Saúde.</p>
-          </div>
-        </div>
-      </article>
+          <article class="beneficio" id="farmacia" aria-labelledby="titulo-farmacia">
+            <h3 id="titulo-farmacia"><span class="icone-fundo" aria-hidden="true">{{icone:farmacia}}</span>Pague menos no remédio, na&nbsp;Droga Raia e na Drogasil</h3>
+            <p>O desconto é do convênio Univers e vale nas duas redes.</p>
+            {{destaques:farmacia|3}}
+            <div class="beneficio-fim">
+              {{preco:farmacia}}{{acoes:farmacia}}
+              <p class="nota">Benefício da RD Saúde.</p>
+            </div>
+          </article>
 
-      <article class="vantagens claro" id="vantagens" aria-labelledby="titulo-vantagens">
-        <div class="conteudo grade">
-          <svg class="vantagens-ramo" viewBox="-60 -190 180 200" aria-hidden="true" focusable="false">
-          <path data-fita d="M-500 -2H-20C6 -2 14 -26 24 -51L28 -60"/>
-          <path data-ponta d="M13.2 -50.8C24.3 -77.8 35.8 -93.9 57.1 -111.1C53.7 -110.7 42.3 -103.3 37.2 -99.3C42.3 -129.0 45.7 -144.7 65.5 -177.6C35.6 -149.5 24.1 -113.1 20.0 -76.7C14.8 -91.3 8.0 -104.1 8.6 -128.6C8.8 -137.6 13.5 -156.3 22.8 -167.9C34.9 -183.1 47.1 -190.0 57.2 -198.4C65.6 -205.5 70.1 -207.6 80.4 -224.8C88.7 -210.4 95.3 -188.3 94.8 -168.3C94.0 -140.3 84.0 -124.7 71.7 -108.1C69.5 -105.0 46.8 -78.8 34.8 -49.1Z"/>
-          </svg>
-          <h3 class="titulo-secao" id="titulo-vantagens">Vantagens para o dia a dia</h3>
-          <div class="vantagens-cartela">
-          <svg class="vantagens-ingresso" data-anima="ingresso" viewBox="0 0 1280 470" aria-hidden="true" focusable="false">
-          <path data-fita d="M-900 10H846A34 34 0 0 0 914 10H1230A40 40 0 0 1 1270 50V420A40 40 0 0 1 1230 460H914A34 34 0 0 0 846 460H50A40 40 0 0 1 10 420V120"/>
-          <path data-picote d="M880 66V404"/>
-          <path data-vao d="M10 60V-16"/>
-          <path data-haste d="M10 121V8C10 -14 14 -30 22 -49L26 -58"/>
-          <path data-ponta d="M11.2 -48.8C22.3 -75.8 33.8 -91.9 55.1 -109.1C51.7 -108.7 40.3 -101.3 35.2 -97.3C40.3 -127.0 43.7 -142.7 63.5 -175.6C33.6 -147.5 22.1 -111.1 18.0 -74.7C12.8 -89.3 6.0 -102.1 6.6 -126.6C6.8 -135.6 11.5 -154.3 20.8 -165.9C32.9 -181.1 45.1 -188.0 55.2 -196.4C63.6 -203.5 68.1 -205.6 78.4 -222.8C86.7 -208.4 93.3 -186.3 92.8 -166.3C92.0 -138.3 82.0 -122.7 69.7 -106.1C67.5 -103.0 44.8 -76.8 32.8 -47.1Z"/>
-          </svg>
-          <div class="vantagens-texto">
-            <p class="frase" data-anima="frase-vantagens">Descontos em lojas físicas e online, cashback, ingressos de cinema, giftcards, clínicas e laboratórios parceiros. E&nbsp;teleconsulta para o seu pet.</p>
-            <p class="vantagens-condicao">A carteirinha é virtual e o acesso é por CPF, para titulares e dependentes elegíveis. A teleconsulta para pets depende do plano contratado.</p>
-          </div>
-          <div class="vantagens-acoes">
-            {{preco:vantagens}}{{acoes:vantagens}}
-            <p class="nota">Clube do Grupo Zelo (Du Benefícios). Não é plano de saúde.</p>
-          </div>
-          </div>
-        </div>
-      </article>
+          <article class="beneficio" id="vantagens" aria-labelledby="titulo-vantagens">
+            <h3 id="titulo-vantagens"><span class="icone-fundo" aria-hidden="true">{{icone:vantagens}}</span>Vantagens para o dia&nbsp;a&nbsp;dia</h3>
+            <p>A carteirinha é virtual e o acesso é por CPF, para titulares e dependentes elegíveis.</p>
+            {{destaques:vantagens|4}}
+            <div class="beneficio-fim">
+              {{preco:vantagens}}{{acoes:vantagens}}
+              <p class="nota">Clube do Grupo Zelo (Du Benefícios). Não é plano de saúde.</p>
+            </div>
+          </article>
 
-      <article class="funeraria escuro" id="funeraria" aria-labelledby="titulo-funeraria" data-anima="funeraria">
-        <div class="conteudo grade">
-          <div class="funeraria-texto">
-            <h3 class="titulo-secao" id="titulo-funeraria">Alguém para resolver tudo, quando&nbsp;a&nbsp;família mais&nbsp;precisa</h3>
-            <p>Dos documentos à cerimônia, a equipe do Grupo Zelo orienta a família e cuida das providências previstas no plano: remoção, preparação, velório, sepultamento e traslado.</p>
-            <p>A rede do Grupo Zelo atende em mais de 2.000 cidades. A cremação é possível quando incluída no plano ou contratada como adicional. O traslado tem limite de distância definido em contrato.</p>
-            {{preco:funeraria}}
-            <ul class="funeraria-links">
-              <li><a class="link" href="#contratar" data-incluir="funeraria">Incluir no meu pedido<span class="so-leitor">: Assistência funerária</span></a></li>
-              <li><a class="link" href="#coberturas" data-filtrar="funeraria">Ver as coberturas<span class="so-leitor">: Assistência funerária</span></a></li>
-              <li>{{whatsapp:funeraria|Falar com a WillCare no WhatsApp}}</li>
-            </ul>
-            <p>A WillCare atende no WhatsApp {{horario}}. Limites e carências seguem o termo de adesão.</p>
-          </div>
+          <article class="beneficio funeraria escuro" id="funeraria" aria-labelledby="titulo-funeraria">
+            <div>
+              <h3 id="titulo-funeraria"><span class="icone-fundo" aria-hidden="true">{{icone:funeraria}}</span>Alguém para resolver tudo, quando&nbsp;a&nbsp;família mais&nbsp;precisa</h3>
+              <p>Dos documentos à cerimônia, a equipe do Grupo Zelo orienta a família e cuida das providências previstas no plano: remoção, preparação, velório, sepultamento e traslado.</p>
+              <p>A rede do Grupo Zelo atende em mais de 2.000 cidades. A cremação é possível quando incluída no plano ou contratada como adicional. O traslado tem limite de distância definido em contrato.</p>
+            </div>
+            <div class="funeraria-lado">
+              {{preco:funeraria}}
+              <ul class="funeraria-links">
+                <li><a class="botao botao-principal" href="#contratar" data-incluir="funeraria">Incluir no meu pedido<span class="so-leitor">: Assistência funerária</span></a></li>
+                <li><a class="link" href="#coberturas" data-filtrar="funeraria">Ver as coberturas<span class="so-leitor">: Assistência funerária</span></a></li>
+                <li>{{whatsapp:funeraria|Falar com a WillCare no WhatsApp}}</li>
+              </ul>
+              <p class="nota">A WillCare atende no WhatsApp {{horario}}. Limites e carências seguem o termo de adesão.</p>
+            </div>
+          </article>
         </div>
-      </article>
+      </div>
     </section>
 
     <section class="coberturas claro" id="coberturas" aria-labelledby="titulo-coberturas">
-      <div class="conteudo grade">
-        <div class="coberturas-lado">
-          <h2 class="titulo-secao" id="titulo-coberturas">Quais são as coberturas?</h2>
-          <p>Procure pelo que você precisa. Quando existe uma condição, ela aparece junto do item.</p>
+      <div class="conteudo">
+        <div class="coberturas-topo grade">
+          <div class="coberturas-texto">
+            <h2 class="titulo-secao" id="titulo-coberturas">Quais são as coberturas?</h2>
+            <p>Procure pelo que você precisa. Quando existe uma condição, ela aparece junto do item.</p>
+          </div>
           <form class="coberturas-filtro" role="search" aria-labelledby="titulo-coberturas" data-filtro hidden>
             <label class="rotulo" for="busca">Buscar cobertura</label>
-            <input class="campo" type="search" id="busca" name="busca" placeholder="Ex.: psicologia" autocomplete="off" enterkeyhint="search">
+            <div class="busca">{{icone:busca}}<input class="campo" type="search" id="busca" name="busca" placeholder="Ex.: psicologia" autocomplete="off" enterkeyhint="search"></div>
             <fieldset class="filtros">
               <legend class="so-leitor">Mostrar coberturas de</legend>{{filtros}}
             </fieldset>
           </form>
-          <p class="coberturas-total" aria-live="polite" data-resultado>{{total-coberturas}}</p>
         </div>
+        <p class="coberturas-total" aria-live="polite" data-resultado>{{total-coberturas}}</p>
         <div class="coberturas-lista" data-anima="filtro-coberturas">{{coberturas}}
           <div class="vazio" data-vazio hidden>
             <p class="vazio-titulo" data-vazio-titulo></p>
@@ -160,20 +140,22 @@
     </section>
 
     <section class="empresas escuro" id="empresas" aria-labelledby="titulo-empresas">
-      <div class="conteudo">
-        <h2 class="titulo-secao" id="titulo-empresas">Cuide da equipe e da operação</h2>
-        <p class="apoio">Um só atendimento para levar telemedicina, farmácia e vantagens a quem trabalha com você.</p>
-        <dl class="empresas-lista" data-anima="linhas-empresas">
-          <div class="grade"><dt>Menos faltas</dt><dd>O funcionário fala com um clínico geral por vídeo, a qualquer hora, sem precisar se deslocar. Isso ajuda a reduzir faltas.</dd></div>
-          <div class="grade"><dt>Saúde mental e NR-1</dt><dd>Apoio psicológico e psiquiátrico, conforme o plano contratado. Ajuda a empresa na adequação à NR-1, mas não substitui as demais exigências da norma.</dd></div>
-          <div class="grade"><dt>Remédio mais barato</dt><dd>Benefício farmácia com desconto na Droga Raia e na Drogasil. O percentual depende do plano.</dd></div>
-          <div class="grade"><dt>Vacinação</dt><dd>Campanhas agendadas, na farmácia ou na própria empresa.</dd></div>
-          <div class="grade"><dt>Benefício com a sua marca</dt><dd>Telemedicina com a identidade da sua empresa.</dd></div>
-        </dl>
-        <div class="acoes">
-          <a class="botao botao-principal" href="#contratar" data-perfil="empresa">Pedir proposta para minha empresa</a>
-          {{whatsapp:empresa|Falar no WhatsApp}}
+      <div class="conteudo grade">
+        <div class="empresas-texto">
+          <h2 class="titulo-secao" id="titulo-empresas">Cuide da equipe e da operação</h2>
+          <p class="apoio">Um só atendimento para levar telemedicina, farmácia e vantagens a quem trabalha com você.</p>
+          <div class="acoes">
+            <a class="botao botao-principal" href="#contratar" data-perfil="empresa">Pedir proposta para minha empresa</a>
+            {{whatsapp:empresa|Falar no WhatsApp}}
+          </div>
         </div>
+        <dl class="empresas-lista" data-anima="linhas-empresas">
+          <div><dt>Menos faltas</dt><dd>O funcionário fala com um clínico geral por vídeo, a qualquer hora, sem precisar se deslocar. Isso ajuda a reduzir faltas.</dd></div>
+          <div><dt>Saúde mental e NR-1</dt><dd>Apoio psicológico e psiquiátrico, conforme o plano contratado. Ajuda a empresa na adequação à NR-1, mas não substitui as demais exigências da norma.</dd></div>
+          <div><dt>Remédio mais barato</dt><dd>Benefício farmácia com desconto na Droga Raia e na Drogasil. O percentual depende do plano.</dd></div>
+          <div><dt>Vacinação</dt><dd>Campanhas agendadas, na farmácia ou na própria empresa.</dd></div>
+          <div><dt>Benefício com a sua marca</dt><dd>Telemedicina com a identidade da sua empresa.</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -344,7 +326,7 @@
   </main>
 {{rodape}}
 
-  <nav class="barra-celular escuro" aria-label="Contratar ou falar com a WillCare" data-barra>
+  <nav class="barra-celular claro" aria-label="Contratar ou falar com a WillCare" data-barra>
     <a class="botao botao-principal" href="#contratar">Contratar</a>
     {{whatsapp:geral|WhatsApp|botao botao-secundario}}
   </nav>

@@ -7,7 +7,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: var(--altura-cabecalho);
-  background: var(--cor-grafite-fundo);
+  background: var(--cor-petroleo-fundo);
 }
 
 body {
@@ -18,7 +18,7 @@ body {
   font-weight: var(--peso-texto);
   line-height: var(--altura-corpo);
   overflow-wrap: break-word;
-  -webkit-tap-highlight-color: rgb(216 181 109 / 0.25);
+  -webkit-tap-highlight-color: rgb(0 113 123 / 0.18);
 }
 
 [hidden] { display: none !important; }
@@ -38,9 +38,12 @@ main:focus, .rodape:focus, h3[tabindex]:focus { outline: none; }
   --texto: var(--texto-no-claro);
   --texto-suave: var(--texto-suave-no-claro);
   --link: var(--link-no-claro);
-  --link-ativo: var(--cor-bronze-escuro);
+  --link-ativo: var(--cor-saude-escura);
   --fio: var(--cor-nevoa-linha);
   --foco: var(--foco-no-claro);
+  --botao-fundo: var(--cor-saude);
+  --botao-fundo-ativo: var(--cor-saude-escura);
+  --botao-texto: var(--cor-branco);
   color: var(--texto);
 }
 .escuro {
@@ -48,8 +51,11 @@ main:focus, .rodape:focus, h3[tabindex]:focus { outline: none; }
   --texto-suave: var(--texto-suave-no-escuro);
   --link: var(--link-no-escuro);
   --link-ativo: var(--texto-no-escuro);
-  --fio: var(--cor-grafite-linha);
+  --fio: var(--cor-petroleo-linha);
   --foco: var(--foco-no-escuro);
+  --botao-fundo: var(--cor-menta);
+  --botao-fundo-ativo: var(--cor-menta-clara);
+  --botao-texto: var(--cor-petroleo-fundo);
   color: var(--texto);
 }
 
@@ -88,14 +94,14 @@ main:focus, .rodape:focus, h3[tabindex]:focus { outline: none; }
   top: var(--espaco-2);
   left: var(--espaco-2);
   padding: var(--espaco-3) var(--espaco-5);
-  border-radius: var(--raio-medio);
-  background: var(--cor-ouro);
-  color: var(--botao-texto);
+  border-radius: var(--raio-botao);
+  background: var(--cor-menta);
+  color: var(--cor-petroleo-fundo);
   font-family: var(--fonte-titulo);
   font-weight: var(--peso-titulo);
   transform: translateY(-200%);
 }
-.pular:focus { transform: none; outline-color: var(--foco-no-escuro); }
+.pular:focus { transform: none; outline-color: var(--foco-no-claro); }
 
 @media (min-width: 64rem) {
   .grade {
