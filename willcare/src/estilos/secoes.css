@@ -74,7 +74,7 @@
 .anel { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-4); margin-top: var(--espaco-7); }
 .anel-mostrador { position: relative; order: 1; flex: none; width: 240px; margin-right: calc(-50px - var(--margem-pagina)); }
 .anel-forma { fill: var(--texto-no-claro); }
-.anel-losango { fill: var(--cor-ouro); }
+.anel-losango { fill: var(--cor-ouro); stroke: var(--cor-branco); stroke-width: 14; paint-order: stroke; }
 .anel-numero { position: absolute; inset: 0 40px 14px 0; display: grid; place-content: center; max-width: none; font-family: var(--fonte-titulo); font-size: var(--tamanho-numero); font-weight: var(--peso-titulo); letter-spacing: -0.04em; line-height: 1; }
 .anel-legenda { max-width: 11rem; font-size: var(--tamanho-item); line-height: 1.3; text-wrap: balance; }
 
@@ -96,38 +96,66 @@
 }
 
 /* ---------- Farmácia ---------- */
-.farmacia { padding-block: var(--espaco-secao); background: var(--cor-nevoa); }
+.farmacia { padding-block: var(--espaco-secao); background: var(--cor-nevoa); overflow-x: clip; }
 .farmacia .titulo-secao { max-width: 21em; }
 .farmacia-texto { margin-top: var(--espaco-4); }
 .farmacia-tabela { margin-top: var(--espaco-6); }
 .farmacia-tabela .cobertura:last-child { border-bottom: 1px solid var(--fio); }
 .farmacia .claro, .farmacia { --fio: #bcc2c9; }
 
+/* Ilustrações em fita: mesma espessura e mesmo corte da fita do emblema. */
+.farmacia-capsula, .vantagens-ingresso, .vantagens-ramo { max-width: none; overflow: visible; fill: none; stroke: var(--cor-ouro); }
+.farmacia-capsula [data-fita] { stroke-width: 24; }
+.farmacia-capsula [data-enche] { stroke: #fff; stroke-width: 240; }
+.farmacia-capsula [data-metade], .vantagens [data-ponta] { fill: var(--cor-ouro); stroke: none; fill-rule: evenodd; }
+.vantagens [data-fita], .vantagens [data-haste] { stroke-width: 20; }
+.vantagens-ingresso [data-vao] { stroke: var(--cor-branco); stroke-width: 38; }
+.vantagens-ingresso [data-picote] { stroke-width: 5; stroke-dasharray: 16 14; }
+
+@media (max-width: 63.99rem) {
+  .farmacia { padding-top: var(--espaco-6); }
+  .farmacia-capsula { width: 168px; margin: 0 0 -0.5rem auto; }
+}
 @media (min-width: 64rem) {
-  .farmacia .grade { grid-template-rows: auto auto 1fr; }
-  .farmacia .titulo-secao { grid-column: 1 / -1; margin-bottom: var(--espaco-7); }
-  .farmacia-texto { grid-column: 1 / span 5; margin-top: 0; }
-  .farmacia-acoes { grid-column: 1 / span 5; }
-  .farmacia-tabela { grid-area: 2 / 6 / 4 / 13; margin-top: 0; padding-left: var(--vao-grade); }
+  .farmacia .grade { grid-template-rows: auto auto 1fr auto; }
+  .farmacia .titulo-secao { grid-area: 1 / 1 / 2 / 8; }
+  .farmacia-texto { grid-area: 2 / 1 / 3 / 6; margin-top: var(--espaco-5); }
+  .farmacia-acoes { grid-area: 3 / 1 / 4 / 6; }
+  .farmacia-capsula { grid-area: 1 / 7 / 4 / 13; align-self: center; justify-self: start; width: 118%; }
+  .farmacia-tabela { grid-area: 4 / 1 / 5 / 13; margin-top: var(--espaco-8); }
   .farmacia-tabela .cobertura { padding-block: 1.625rem; }
   .farmacia-tabela .cobertura:first-child { border-top: 2px solid var(--texto); }
   .farmacia-tabela .cobertura-nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); }
 }
 
 /* ---------- Vantagens ---------- */
-.vantagens { padding-block: var(--espaco-secao); }
+.vantagens { padding-block: var(--espaco-secao); overflow-x: clip; }
 .frase { margin-top: var(--espaco-6); max-width: none; font-family: var(--fonte-titulo); font-size: var(--tamanho-h3); font-weight: var(--peso-titulo-leve); line-height: 1.35; letter-spacing: var(--aperto-h3); }
 .vantagens-condicao { margin-top: var(--espaco-5); }
 .vantagens-acoes .nota { margin-top: var(--espaco-4); }
-@media (min-width: 64rem) {
-  .vantagens .titulo-secao { grid-column: 1 / -1; }
-  .vantagens-texto { grid-column: 1 / span 8; }
-  .vantagens-acoes { grid-column: 9 / -1; align-self: end; }
-  .vantagens-acoes .acoes { flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+@media (max-width: 63.99rem) {
+  .vantagens { padding-top: var(--espaco-7); }
+  .vantagens-ingresso { display: none; }
+  .vantagens-ramo { width: 84px; margin-bottom: var(--espaco-4); }
 }
-@media (min-width: 80rem) {
-  .vantagens-texto { grid-column: 1 / span 9; }
-  .vantagens-acoes { grid-column: 10 / -1; }
+@media (min-width: 64rem) {
+  .vantagens-ramo { display: none; }
+  /* A fita contorna um ingresso: no corpo, os benefícios; no canhoto, as ações. */
+  .vantagens { padding-top: calc(var(--espaco-secao) + 2rem); }
+  .vantagens .titulo-secao { grid-column: 1 / -1; margin-left: 10.2%; }
+  .vantagens-cartela { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: 68.75fr 31.25fr; align-items: center; min-height: calc(min(100vw - 2 * var(--margem-pagina), var(--largura-maxima)) * 0.3672); margin-top: 2.75rem; }
+  .vantagens-ingresso { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vantagens-texto { padding: 3rem 6% 3rem 14.8%; }
+  .vantagens-acoes { padding: 3rem 12% 3rem 12%; }
+  .vantagens-acoes .acoes { flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+  .frase { margin-top: 0; }
+  .vantagens-condicao { margin-top: var(--espaco-4); }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .frase { font-size: 1.5rem; }
+  .vantagens-texto { padding-right: 4%; }
+  .vantagens-acoes { padding-inline: 10% 6%; }
+  .vantagens-acoes .botao { padding-inline: 0.875rem; font-size: 1rem; }
 }
 
 /* ---------- Assistência funerária ---------- */

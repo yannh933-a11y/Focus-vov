@@ -51,8 +51,13 @@ async function atenderArquivo(pasta, caminho, req, res) {
     res.end(req.method === 'HEAD' ? undefined : mensagem);
   };
   if (req.method !== 'GET' && req.method !== 'HEAD') return texto(405, 'Método não permitido.', { allow: 'GET, HEAD', connection: 'close' });
-  const achado = await localizar(pasta, caminho);
-  if (!achado) return texto(404, 'Página não encontrada.');
+  let achado = await localizar(pasta, caminho);
+  const status = achado ? 200 : 404;
+  if (!achado) {
+    achado = await localizar(pasta, '/404.html'); // como na Vercel: a página de erro do site, com status 404
+    if (!achado) return texto(404, 'Página não encontrada.');
+    res.removeHeader('cache-control');
+  }
 
   const extensao = extname(achado.arquivo).toLowerCase();
   const comprimir = COMPRIMIR.has(extensao) && achado.tamanho > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
@@ -61,7 +66,7 @@ async function atenderArquivo(pasta, caminho, req, res) {
   if (COMPRIMIR.has(extensao)) res.setHeader('vary', 'accept-encoding');
   if (comprimir) res.setHeader('content-encoding', 'gzip');
   else res.setHeader('content-length', achado.tamanho);
-  res.writeHead(200);
+  res.writeHead(status);
   if (req.method === 'HEAD') return res.end();
   const etapas = [createReadStream(achado.arquivo), ...(comprimir ? [createGzip()] : []), res];
   return pipeline(etapas).catch(() => res.destroy()); // visitante desconectou

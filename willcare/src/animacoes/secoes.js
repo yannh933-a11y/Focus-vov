@@ -7,6 +7,28 @@ import { desenharEmblema, mascararComTraco, tracar } from './emblema-traco.js';
 
 const gancho = (nome) => document.querySelector(`[data-anima="${nome}"]`);
 const visivel = (elemento) => elemento.getClientRects().length > 0;
+
+/* Prepara um traço para ser desenhado. A parte do caminho que fica fora da janela não conta:
+   o desenho começa na borda visível. Os valores são funções para refazer a conta ao redimensionar. */
+function traco(caminho) {
+  const total = caminho.getTotalLength();
+  const inicioVisivel = () => {
+    const matriz = caminho.getScreenCTM();
+    const largura = document.documentElement.clientWidth;
+    if (!matriz) return 0;
+    for (let d = 0; d < total; d += 20) {
+      const { x } = caminho.getPointAtLength(d).matrixTransform(matriz);
+      if (x > -20 && x < largura + 20) return d;
+    }
+    return 0;
+  };
+  return [
+    // Folga de 10 no vão: sem ela sobra um risquinho na ponta antes de começar.
+    { strokeDasharray: `${total} ${total + 40}`, strokeDashoffset: () => total + 10 - inicioVisivel() },
+    { strokeDashoffset: 0 },
+  ];
+}
+
 const jaPassou = (elemento) => elemento.getBoundingClientRect().bottom < 0;
 
 /* A folha branca sobe ao encontro da pessoa durante a primeira rolagem. */
@@ -28,10 +50,20 @@ export function anel24h({ computador }) {
   if (!anel || jaPassou(svg)) return;
   const mascara = mascararComTraco(anel, 'anel', 0.12);
   if (computador) {
-    tracar(mascara.linhas, {
-      ease: 'none',
-      scrollTrigger: { trigger: svg, start: 'top 85%', end: 'center 48%', scrub: 0.4 },
+    // O losango vai à frente do traço, dá a volta no dia e retorna ao lugar.
+    const volta = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: svg, start: 'top 88%', end: 'center 54%', scrub: 0.5 },
     });
+    volta.add(tracar(mascara.linhas, { ease: 'none', duration: 1 }), 0.04);
+    const losango = svg.querySelector('.anel-losango, [data-parte="losango"]');
+    if (losango) {
+      const svgOrigin = '200.2 198';
+      volta
+        .fromTo(losango, { rotation: 0, svgOrigin }, { rotation: 8.6, svgOrigin, duration: 0.04 }, 0)
+        .to(losango, { rotation: 351.4, svgOrigin, duration: 1 }, 0.04)
+        .to(losango, { rotation: 360, svgOrigin, duration: 0.04 }, 1.04);
+    }
   } else {
     tracar(mascara.linhas, {
       duration: 1,
@@ -40,6 +72,41 @@ export function anel24h({ computador }) {
     });
   }
   return mascara.retirar;
+}
+
+/* Farmácia: a fita entra pela borda da tela, contorna meia cápsula, e a outra metade se enche. */
+export function capsula({ computador }) {
+  const svg = gancho('capsula');
+  if (!svg || !computador || jaPassou(svg)) return;
+  const linha = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: svg, start: 'top 85%', end: 'center 66%', scrub: 0.5, invalidateOnRefresh: true },
+  });
+  const [de, para] = traco(svg.querySelector('[data-fita]'));
+  linha.fromTo(svg.querySelector('[data-fita]'), de, { ...para, duration: 0.72 }, 0);
+  const [vazia, cheia] = traco(svg.querySelector('[data-enche]'));
+  linha.fromTo(svg.querySelector('[data-enche]'), { ...vazia, strokeDashoffset: parseFloat(vazia.strokeDasharray) + 10 }, { ...cheia, duration: 0.3 }, 0.7);
+}
+
+/* Vantagens: a fita contorna o ingresso, cruza sobre si mesma e termina em folha, como no logo. */
+export function ingresso({ computador }) {
+  const svg = gancho('ingresso');
+  if (!svg || !computador || jaPassou(svg)) return;
+  const parte = (nome) => svg.querySelector(`[data-${nome}]`);
+  const linha = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: svg, start: 'top 88%', end: 'center 64%', scrub: 0.5, invalidateOnRefresh: true },
+  });
+  const desenhar = (nome, duration, quando) => {
+    const [de, para] = traco(parte(nome));
+    linha.fromTo(parte(nome), de, { ...para, duration }, quando);
+  };
+  desenhar('fita', 0.76, 0);
+  linha.fromTo(parte('picote'), { opacity: 0 }, { opacity: 1, duration: 0.14 }, 0.6);
+  desenhar('haste', 0.1, 0.76);
+  desenhar('vao', 0.05, 0.79);
+  const svgOrigin = '22 -48';
+  linha.fromTo(parte('ponta'), { scale: 0, rotation: -28, svgOrigin }, { scale: 1, rotation: 0, svgOrigin, duration: 0.16, ease: 'back.out(1.3)' }, 0.85);
 }
 
 /* Os fios da tabela crescem da esquerda, um após o outro. São cópias por cima; no fim voltam os originais. */
@@ -125,12 +192,13 @@ export function fraseVantagens({ computador }) {
     });
   };
   caminhar(frase);
-  gsap.fromTo(palavras, { opacity: 0.64 }, {
+  gsap.set(palavras, { opacity: 0.64 });
+  gsap.to(palavras, {
     opacity: 1,
     ease: 'none',
     duration: 0.3,
     stagger: 0.1,
-    scrollTrigger: { trigger: frase, start: 'top 78%', end: 'bottom 50%', scrub: 0.3 },
+    scrollTrigger: { trigger: frase, start: 'top 88%', end: 'bottom 72%', scrub: 0.3 },
   });
   return () => frase.replaceChildren(...original);
 }
@@ -142,7 +210,7 @@ export function funeraria() {}
 export function filtroCoberturas({ computador, signal }) {
   const lista = gancho('filtro-coberturas');
   if (!lista) return;
-  const itens = () => [...lista.querySelectorAll('[data-item], tbody tr, li')].filter(visivel);
+  const itens = () => [...lista.querySelectorAll('tbody tr, summary, .grupo-parceiro, .nota')].filter(visivel);
   const medir = () => {
     const base = lista.getBoundingClientRect().top;
     return new Map(itens().map((item) => [item, item.getBoundingClientRect().top - base]));
@@ -184,28 +252,16 @@ export function filtroCoberturas({ computador, signal }) {
   }, { signal });
 }
 
-/* Empresas: a necessidade da linha no centro da tela fica em ouro claro e avança um passo. */
+/* Empresas: a linha no centro da tela acende; o visual está em animacoes.css. */
 export function linhasEmpresas({ computador }) {
   const quadro = gancho('linhas-empresas');
   if (!quadro || !computador) return;
-  const necessidades = [...quadro.querySelectorAll('[data-necessidade]')];
-  const alvos = necessidades.length ? necessidades : [...quadro.querySelectorAll('dt, th[scope="row"], li > :first-child')];
-  alvos.forEach((alvo) => {
-    const linha = alvo.closest('[data-linha-empresa], tr, li, dl > div') ?? alvo;
-    alvo.classList.add('linha-observada');
-    const mover = gsap.to(alvo, { x: 12, duration: 0.42, ease: 'power3.out', paused: true });
-    ScrollTrigger.create({
-      trigger: linha,
-      start: 'top 52%',
-      end: 'bottom 52%',
-      onToggle: ({ isActive }) => {
-        alvo.classList.toggle('linha-no-centro', isActive);
-        if (isActive) mover.play();
-        else mover.reverse();
-      },
-    });
+  const linhas = [...quadro.children];
+  linhas.forEach((linha) => {
+    linha.classList.add('linha-observada');
+    ScrollTrigger.create({ trigger: linha, start: 'top 55%', end: 'bottom 55%', toggleClass: 'linha-ativa' });
   });
-  return () => alvos.forEach((alvo) => alvo.classList.remove('linha-observada', 'linha-no-centro'));
+  return () => linhas.forEach((linha) => linha.classList.remove('linha-observada', 'linha-ativa'));
 }
 
 /* Como contratar: a fita se desenha com a rolagem e a folha abre a partir da haste. */
@@ -219,23 +275,28 @@ export function fitaEtapas({ computador }) {
     const comprimento = fita.getTotalLength();
     const linha = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: fita.ownerSVGElement, start: 'top 82%', end: 'bottom 42%', scrub: 0.4 },
+      scrollTrigger: { trigger: fita.ownerSVGElement, start: 'top 92%', end: 'bottom 62%', scrub: 0.5 },
     });
-    linha.fromTo(fita, { strokeDasharray: `${comprimento} ${comprimento}`, strokeDashoffset: comprimento }, { strokeDashoffset: 0, duration: 1 });
+    linha.fromTo(fita, { strokeDasharray: `${comprimento} ${comprimento + 40}`, strokeDashoffset: comprimento + 10 }, { strokeDashoffset: 0, duration: 1 }, 0);
     if (folha) {
-      linha.fromTo(folha, { scale: 0, rotation: -24, svgOrigin: '1097 95' }, { scale: 1, rotation: 0, svgOrigin: '1097 95', duration: 0.18, ease: 'back.out(1.4)' });
+      linha.fromTo(folha, { scale: 0, rotation: -24, svgOrigin: '1097 95' }, { scale: 1, rotation: 0, svgOrigin: '1097 95', duration: 0.18, ease: 'back.out(1.4)' }, 1);
     }
+    // Cada passo chega quando a fita passa por cima dele.
+    secao.querySelectorAll('.passos-lista > li').forEach((passo, i, todos) => {
+      linha.fromTo(passo, { y: 32, opacity: 0.64 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' }, 0.06 + i / todos.length);
+    });
     return;
   }
   const vertical = secao.querySelector('[data-fita-vertical]');
   if (!vertical || !visivel(vertical)) return;
   const linha = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: vertical, start: 'top 70%', end: 'bottom 60%', scrub: true },
+    // O gatilho é o bloco, não a fita: encolhida, ela não teria altura para medir.
+    scrollTrigger: { trigger: secao, start: 'top 70%', end: 'bottom 66%', scrub: true },
   });
   linha.fromTo(vertical, { scaleY: 0, transformOrigin: 'top center' }, { scaleY: 1, duration: 1 });
   const ponta = secao.querySelector('[data-fita-folha]');
-  if (ponta) linha.fromTo(ponta, { scale: 0, transformOrigin: 'bottom left' }, { scale: 1, duration: 0.1 });
+  if (ponta) linha.fromTo(ponta, { scale: 0, transformOrigin: 'top left' }, { scale: 1, duration: 0.1 });
 }
 
 /* Formulário: a etapa entra pelo lado para onde a pessoa está indo. */

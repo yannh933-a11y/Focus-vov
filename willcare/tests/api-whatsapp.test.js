@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { EMPRESA } from '../shared/catalogo.js';
 import { linkWhatsApp, mensagemSolicitacao } from '../shared/whatsapp.js';
 
 const valor = {
@@ -9,7 +10,7 @@ const valor = {
 
 test('o link leva ao número da WillCare e devolve o texto intacto', () => {
   const u = new URL(linkWhatsApp('Olá & tchau\n100% #1'));
-  assert.equal(u.origin + u.pathname, 'https://wa.me/5531971264856');
+  assert.equal(u.origin + u.pathname, `https://wa.me/${EMPRESA.whatsapp}`);
   assert.equal(u.searchParams.get('text'), 'Olá & tchau\n100% #1');
 });
 test('o link aceita outro número, para a equipe falar com o cliente', () => {

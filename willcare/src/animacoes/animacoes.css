@@ -2,21 +2,23 @@
    precisam existir antes do primeiro quadro (para não piscar) e classes ligadas pelo JavaScript. */
 
 /* Abertura no computador: cada linha do título sobe de trás de uma máscara.
-   É CSS puro para começar no primeiro quadro, sem esperar script nem fonte. */
-@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-anima='abertura-titulo'] > [data-linha] {
+   É CSS puro para começar no primeiro quadro, sem esperar a fonte. O navegador recomeçaria a animação
+   toda vez que a janela voltasse a caber nesta regra; por isso ela só vale até index.js marcar
+   .entrada-feita na página, ao fim da primeira execução. */
+@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha] {
     display: block;
     clip-path: inset(-0.16em -1em -0.14em -1em); /* folga para acento e cedilha */
   }
 
-  [data-anima='abertura-titulo'] > [data-linha] > span {
+  html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha] > span {
     display: block;
     animation: linha-sobe 900ms var(--curva-saida, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
   }
 
-  [data-anima='abertura-titulo'] > [data-linha]:nth-child(2) > span { animation-delay: 80ms; }
-  [data-anima='abertura-titulo'] > [data-linha]:nth-child(3) > span { animation-delay: 160ms; }
-  [data-anima='abertura-titulo'] > [data-linha]:nth-child(4) > span { animation-delay: 240ms; }
+  html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha]:nth-child(2) > span { animation-delay: 80ms; }
+  html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha]:nth-child(3) > span { animation-delay: 160ms; }
+  html:not(.entrada-feita) [data-anima='abertura-titulo'] > [data-linha]:nth-child(4) > span { animation-delay: 240ms; }
 }
 
 /* A folha branca começa 48px abaixo já no primeiro quadro; secoes.js a traz com a rolagem. */
@@ -26,6 +28,10 @@
 
 @keyframes linha-sobe {
   from { transform: translateY(125%); }
+}
+
+@media (min-width: 64rem) {
+  [data-anima='abertura-titulo'] > [data-linha] { display: block; }
 }
 
 /* Abertura no celular: o emblema começa apagado, como gravado na placa, e o traço o acende.
@@ -54,14 +60,34 @@
   transform-origin: left center;
 }
 
-/* Empresas: a linha que está no centro da tela. */
-.linha-no-centro {
-  color: var(--cor-ouro-claro) !important;
+/* Empresas: a linha no centro da tela acende (fio dourado, necessidade maior) e as outras recuam. */
+.linha-observada {
+  position: relative;
 }
 
-[data-anima='linhas-empresas'] .linha-observada {
-  transition: color var(--duracao-media, 420ms) var(--curva-padrao, ease);
+.linha-observada::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  background: var(--cor-ouro);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--curva-saida, ease-out);
 }
+
+.linha-observada dt {
+  transform-origin: left center;
+  transition: transform 500ms var(--curva-saida, ease-out), color 500ms;
+}
+
+.linha-observada dd {
+  transition: opacity 500ms;
+}
+
+.linha-ativa::before { transform: none; }
+.linha-ativa dt { transform: scale(1.14); color: var(--cor-ouro-claro) !important; }
+:has(> .linha-ativa) > .linha-observada:not(.linha-ativa) dd { opacity: 0.68; }
 
 /* O Lenis cuida da rolagem suave; as duas juntas brigam. */
 html.lenis {

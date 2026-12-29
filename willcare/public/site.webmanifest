@@ -1,0 +1,13 @@
+{
+  "name": "WillCare Gerenciamento",
+  "short_name": "WillCare",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#24282d",
+  "theme_color": "#24282d",
+  "icons": [
+    { "src": "marca/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "marca/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

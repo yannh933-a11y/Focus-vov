@@ -58,7 +58,13 @@ const raiz = (pagina) => inicio[pagina] ?? './index.html';
 const itensMenu = (pagina) => LINKS.map(([id, nome]) => `<li><a href="${raiz(pagina)}#${id}">${nome}</a></li>`).join('');
 const novaAba = '<span class="so-leitor"> (abre em outra aba)</span>';
 
+// A fonte do texto é pedida junto com o CSS, e não só depois dele: o apoio da abertura já nasce com as linhas certas.
+// A dos títulos fica de fora de propósito: pré-carregar as duas atrasou a primeira pintura (medido em 4G simulado).
+const FONTE_DO_TEXTO = '/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2';
+
 const PECAS = {
+  'fonte-do-texto': () => `<link rel="preload" href="${FONTE_DO_TEXTO}" as="font" type="font/woff2" crossorigin>`,
+
   cabecalho: (_, pagina) => `
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="cabecalho escuro" data-cabecalho>
@@ -154,6 +160,8 @@ const PECAS = {
     .map(([uf, nome]) => `<option value="${uf}">${esc(nome)}</option>`).join(''),
   limite: (campo) => String(LIMITES[campo]),
   aviso: () => esc(AVISO_LEGAL),
+  telefone: () => `<span class="junto">${esc(EMPRESA.whatsappExibicao)}</span>`,
+  horario: () => esc(EMPRESA.horario[0].toLowerCase() + EMPRESA.horario.slice(1)), // no meio da frase
 
   'quanto-custa': () => {
     const comPreco = BENEFICIOS.filter((b) => b.precoMensal !== null);

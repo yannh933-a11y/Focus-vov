@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GET, POST, PATCH, DELETE } from '../api/solicitacoes.js';
+import { EMPRESA } from '../shared/catalogo.js';
 import {
   TOKEN, ORIGEM, definirAmbiente, ipNovo, pastaTemporaria, pedido, redisFalso, requisicao,
 } from './api-apoio.js';
@@ -47,7 +48,7 @@ for (const [nome, montar] of Object.entries(ambientes)) {
       assert.match(corpo.protocolo, PROTOCOLO);
       assert.ok(Math.abs(Date.parse(corpo.criadoEm) - Date.now()) < 5000);
       const link = new URL(corpo.whatsappUrl);
-      assert.equal(link.pathname, '/5531971264856');
+      assert.equal(link.pathname, `/${EMPRESA.whatsapp}`);
       assert.ok(link.searchParams.get('text').includes(corpo.protocolo));
 
       const salvo = (await listar()).find((i) => i.protocolo === corpo.protocolo);

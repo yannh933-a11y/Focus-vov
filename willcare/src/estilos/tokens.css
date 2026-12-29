@@ -1,19 +1,32 @@
 /* WillCare: tokens de design. Dono: agente de design.
    Fontes: Montserrat é a mesma construção das letras gravadas no logo (W de vértice reto, C quase circular).
-   Atkinson Hyperlegible Next foi desenhada pelo Braille Institute para baixa visão: corpo de texto. */
-@import '@fontsource-variable/montserrat/wght.css';
-@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
-
-/* O zero da Atkinson é cortado, e isso confunde em "2.000 cidades" e em preço.
-   Só o algarismo 0 vem da Montserrat (mesmo arquivo já carregado, sem download extra). */
+   Atkinson Hyperlegible Next foi desenhada pelo Braille Institute para baixa visão: corpo de texto.
+   Só o recorte latino, que cobre o português inteiro. */
 @font-face {
-  font-family: 'WillCare Zero';
+  font-family: 'Montserrat Variable';
   src: url('../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next Variable';
+  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* O zero da Atkinson é cortado, e isso confunde em "2.000 cidades" e em preço.
+   Este arquivo tem um único algarismo: o zero da própria Atkinson, sem o corte, com o mesmo peso e a
+   mesma largura dos outros. É pequeno e vai dentro do CSS. Como foi feito: fontes/gerar-zero.py */
+@font-face {
+  font-family: 'WillCare Zero';
+  src: url('./fontes/willcare-zero.woff2') format('woff2-variations');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
   unicode-range: U+30;
-  size-adjust: 94%;
 }
 
 :root {

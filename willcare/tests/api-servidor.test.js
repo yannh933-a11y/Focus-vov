@@ -1,7 +1,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { connect } from 'node:net';
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { criarServidor } from '../server/local.mjs';
 import { definirAmbiente, pastaTemporaria, pedido } from './api-apoio.js';
@@ -52,6 +52,25 @@ describe('arquivos do site', () => {
     assert.equal((await fetch(`${base}/nao-existe`)).status, 404);
     assert.equal((await fetch(`${base}/assets`)).status, 404);
     assert.equal((await fetch(`${base}/index.html`, { method: 'POST', body: 'x' })).status, 405);
+  });
+  test('com 404.html na pasta, o endereço inexistente mostra a página de erro com status 404', async () => {
+    const paginaDeErro = join(temp.pasta, 'dist', '404.html');
+    await writeFile(paginaDeErro, '<!doctype html><title>não encontrada</title>');
+    try {
+      for (const caminho of ['/nao-existe', '/a/b/c', '/assets/velho-000.js']) {
+        const r = await fetch(`${base}${caminho}`);
+        assert.equal(r.status, 404);
+        assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
+        assert.doesNotMatch(r.headers.get('cache-control'), /immutable/);
+        assert.match(await r.text(), /não encontrada/);
+      }
+      const cabeca = await fetch(`${base}/nao-existe`, { method: 'HEAD' });
+      assert.equal(cabeca.status, 404);
+      assert.equal(await cabeca.text(), '');
+      assert.match(await caminhoCru('/../segredo.txt'), /^HTTP\/1\.1 404 /);
+    } finally {
+      await rm(paginaDeErro);
+    }
   });
   test('comprime textos quando o navegador aceita', async () => {
     const r = await fetch(`${base}/assets/app-abc123.js`);

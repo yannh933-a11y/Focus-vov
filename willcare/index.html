@@ -11,13 +11,11 @@
   <meta property="og:site_name" content="WillCare">
   <meta property="og:title" content="Médico, farmácia e amparo para toda a família">
   <meta property="og:description" content="Telemedicina, desconto em medicamentos, clube de vantagens e assistência funerária, em todo o Brasil.">
-  <meta property="og:image" content="/marca/compartilhar.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/src/estilos/site.css">
+  {{fonte-do-texto}}
   <script type="module" src="/src/js/principal.js"></script>
 </head>
 <body id="topo" class="com-barra">
@@ -71,6 +69,11 @@
 
       <article class="farmacia claro" id="farmacia" aria-labelledby="titulo-farmacia">
         <div class="conteudo grade">
+          <svg class="farmacia-capsula" data-anima="capsula" viewBox="0 0 660 520" aria-hidden="true" focusable="false">
+          <path data-fita d="M1500 287.4H807.6C707.6 287.4 667.6 411.4 567.6 411.4C487.6 411.4 463.6 339.4 377.6 339.4A112 112 0 0 0 308.6 363.1L228.3 425.9A92 92 0 0 1 115.0 280.9L239.5 183.7"/>
+          <mask id="capsula-enche" maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="520"><path data-enche d="M296.1 256.2L491.5 103.5"/></mask>
+          <path data-metade d="M252.6 158.2L342.4 88.0A104 104 0 0 1 470.5 251.9L380.6 322.1Q310.3 245.1 252.6 158.2ZM309.3 172.3C334.1 132.6 377.9 100.9 434.6 115.0C387.7 113.5 344.3 142.4 309.3 172.3Z" mask="url(#capsula-enche)"/>
+          </svg>
           <h3 class="titulo-secao" id="titulo-farmacia">Pague menos no remédio, na&nbsp;Droga Raia e na Drogasil</h3>
           <p class="farmacia-texto">O desconto vale para medicamentos genéricos e de marca, pelo convênio Univers. O percentual depende do plano contratado.</p>
           <div class="farmacia-tabela" data-anima="tabela-farmacia">{{tabela-farmacia}}
@@ -84,7 +87,19 @@
 
       <article class="vantagens claro" id="vantagens" aria-labelledby="titulo-vantagens">
         <div class="conteudo grade">
+          <svg class="vantagens-ramo" viewBox="-60 -190 180 200" aria-hidden="true" focusable="false">
+          <path data-fita d="M-500 -2H-20C6 -2 14 -26 24 -51L28 -60"/>
+          <path data-ponta d="M13.2 -50.8C24.3 -77.8 35.8 -93.9 57.1 -111.1C53.7 -110.7 42.3 -103.3 37.2 -99.3C42.3 -129.0 45.7 -144.7 65.5 -177.6C35.6 -149.5 24.1 -113.1 20.0 -76.7C14.8 -91.3 8.0 -104.1 8.6 -128.6C8.8 -137.6 13.5 -156.3 22.8 -167.9C34.9 -183.1 47.1 -190.0 57.2 -198.4C65.6 -205.5 70.1 -207.6 80.4 -224.8C88.7 -210.4 95.3 -188.3 94.8 -168.3C94.0 -140.3 84.0 -124.7 71.7 -108.1C69.5 -105.0 46.8 -78.8 34.8 -49.1Z"/>
+          </svg>
           <h3 class="titulo-secao" id="titulo-vantagens">Vantagens para o dia a dia</h3>
+          <div class="vantagens-cartela">
+          <svg class="vantagens-ingresso" data-anima="ingresso" viewBox="0 0 1280 470" aria-hidden="true" focusable="false">
+          <path data-fita d="M-900 10H846A34 34 0 0 0 914 10H1230A40 40 0 0 1 1270 50V420A40 40 0 0 1 1230 460H914A34 34 0 0 0 846 460H50A40 40 0 0 1 10 420V120"/>
+          <path data-picote d="M880 66V404"/>
+          <path data-vao d="M10 60V-16"/>
+          <path data-haste d="M10 121V8C10 -14 14 -30 22 -49L26 -58"/>
+          <path data-ponta d="M11.2 -48.8C22.3 -75.8 33.8 -91.9 55.1 -109.1C51.7 -108.7 40.3 -101.3 35.2 -97.3C40.3 -127.0 43.7 -142.7 63.5 -175.6C33.6 -147.5 22.1 -111.1 18.0 -74.7C12.8 -89.3 6.0 -102.1 6.6 -126.6C6.8 -135.6 11.5 -154.3 20.8 -165.9C32.9 -181.1 45.1 -188.0 55.2 -196.4C63.6 -203.5 68.1 -205.6 78.4 -222.8C86.7 -208.4 93.3 -186.3 92.8 -166.3C92.0 -138.3 82.0 -122.7 69.7 -106.1C67.5 -103.0 44.8 -76.8 32.8 -47.1Z"/>
+          </svg>
           <div class="vantagens-texto">
             <p class="frase" data-anima="frase-vantagens">Descontos em lojas físicas e online, cashback, ingressos de cinema, giftcards, clínicas e laboratórios parceiros. E&nbsp;teleconsulta para o seu pet.</p>
             <p class="vantagens-condicao">A carteirinha é virtual e o acesso é por CPF, para titulares e dependentes elegíveis. A teleconsulta para pets depende do plano contratado.</p>
@@ -92,6 +107,7 @@
           <div class="vantagens-acoes">
             {{preco:vantagens}}{{acoes:vantagens}}
             <p class="nota">Clube do Grupo Zelo (Du Benefícios). Não é plano de saúde.</p>
+          </div>
           </div>
         </div>
       </article>
@@ -185,7 +201,7 @@
 
         <div class="sem-formulario" data-sem-formulario>
           <p class="sem-formulario-titulo">Faça o seu pedido pelo WhatsApp</p>
-          <p>O envio pelo site precisa de JavaScript, que está desligado ou não carregou neste aparelho. Pelo WhatsApp a WillCare monta o pedido com você e envia o termo de adesão. O atendimento é das 9h às 17h.</p>
+          <p>O envio pelo site precisa de JavaScript, que está desligado ou não carregou neste aparelho. Pelo WhatsApp a WillCare monta o pedido com você e envia o termo de adesão. O atendimento é {{horario}}.</p>
           <div class="acoes">{{whatsapp:contratar|Fazer o pedido no WhatsApp|botao botao-principal}}</div>
         </div>
 
@@ -291,7 +307,7 @@
               <p class="protocolo"><span>Seu protocolo</span><strong data-protocolo translate="no"></strong></p>
               <button type="button" class="botao botao-secundario" data-copiar>Copiar protocolo</button>
               <p class="so-leitor" role="status" data-copiado></p>
-              <p>Falta um passo: mande a mensagem no WhatsApp para a WillCare enviar o termo de adesão. O atendimento é das 9h às 17h.</p>
+              <p>Falta um passo: mande a mensagem no WhatsApp para a WillCare enviar o termo de adesão. O atendimento é {{horario}}.</p>
               <div class="acoes">
                 <a class="botao botao-principal" target="_blank" rel="noopener" href="#rodape" data-continuar>Continuar no WhatsApp<span class="so-leitor"> (abre em outra aba)</span></a>
                 <button type="button" class="link" data-outro>Fazer outro pedido</button>
@@ -319,7 +335,7 @@
           <details><summary><h3>Posso incluir dependentes?</h3></summary><p>Na telemedicina, conforme o plano contratado. No clube de vantagens, a carteirinha virtual vale para titulares e dependentes elegíveis.</p></details>
           <details><summary><h3>De quanto é o desconto na farmácia?</h3></summary><p>O percentual depende do plano contratado. O desconto vale na Droga Raia e na Drogasil, para medicamentos genéricos e de marca.</p></details>
           <details><summary><h3>A cremação está incluída?</h3></summary><p>Quando faz parte do plano ou é contratada como adicional. O termo de adesão informa o que está incluído no seu caso.</p></details>
-          <details><summary><h3>Qual é o horário de atendimento?</h3></summary><p>A WillCare atende no WhatsApp das 9h às 17h. O clínico geral por vídeo, da telemedicina, atende 24 horas.</p></details>
+          <details><summary><h3>Qual é o horário de atendimento?</h3></summary><p>A WillCare atende no WhatsApp {{horario}}. O clínico geral por vídeo, da telemedicina, atende 24 horas.</p></details>
         </div>
         <div class="duvidas-convite"><p>Não achou a sua?</p>{{whatsapp:duvida|Perguntar no WhatsApp}}</div>
       </div>

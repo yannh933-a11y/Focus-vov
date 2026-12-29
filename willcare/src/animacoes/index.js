@@ -14,7 +14,9 @@ const REDUZIDO = '(prefers-reduced-motion: reduce)';
 const MODULOS = [
   secoes.folhaAcesso,
   secoes.anel24h,
+  secoes.capsula,
   secoes.tabelaFarmacia,
+  secoes.ingresso,
   secoes.fraseVantagens,
   secoes.funeraria,
   secoes.filtroCoberturas,
@@ -52,6 +54,17 @@ function rolagemSuave() {
   };
 }
 
+/* A entrada do título acontece uma vez por visita. Redimensionar, girar o aparelho, dar zoom ou
+   voltar ao topo não pode recomeçá-la (ver animacoes.css). */
+function encerrarEntradaDoTitulo() {
+  const emCurso = document.querySelector('[data-anima="abertura-titulo"]')?.getAnimations?.({ subtree: true }) ?? [];
+  // "finished" também é rejeitado se a regra deixar de valer no meio: nos dois casos, acabou.
+  Promise.allSettled(emCurso.map((animacao) => animacao.finished))
+    .then(() => document.documentElement.classList.add('entrada-feita'));
+}
+
+let emblemaJaEntrou = false;
+
 /* Emblema da abertura: 3D no computador que aguenta; nos demais casos, o traço. */
 function emblema({ computador }) {
   const conteiner = document.querySelector('[data-emblema]');
@@ -63,13 +76,14 @@ function emblema({ computador }) {
   const naVista = () => conteiner.getBoundingClientRect().bottom > 0;
 
   const desenhar = () => {
-    if (cancelado || !naVista()) return;
+    if (cancelado || emblemaJaEntrou || !naVista()) return;
+    emblemaJaEntrou = true;
     desenho = desenharEmblema(svg);
   };
 
+  conteiner.classList.add('emblema-pronto');
   if (!computador) {
     desenhar();
-    conteiner.classList.add('emblema-pronto');
   } else if (economiaDeDados() || !temWebGL()) {
     desenhar();
   } else {
@@ -83,11 +97,12 @@ function emblema({ computador }) {
       onRefresh: (s) => { progresso = s.progress; peca?.definirProgresso(progresso); },
     });
     import('./emblema3d.js')
-      .then(({ montarEmblema3D }) => (cancelado ? null : montarEmblema3D(conteiner, { entrada: naVista() && window.scrollY < 80 })))
+      .then(({ montarEmblema3D }) => (cancelado ? null : montarEmblema3D(conteiner, { entrada: !emblemaJaEntrou && naVista() && window.scrollY < 80 })))
       .then((montada) => {
         if (!montada) return;
         if (cancelado) { montada.destruir(); return; }
         peca = montada;
+        emblemaJaEntrou = true;
         peca.definirProgresso(progresso);
       })
       .catch(() => { /* fica o SVG, que nunca saiu do lugar */ });
@@ -106,6 +121,7 @@ let iniciado = false;
 export function iniciarAnimacoes() {
   if (iniciado) return;
   iniciado = true;
+  encerrarEntradaDoTitulo();
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 

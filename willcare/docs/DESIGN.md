@@ -42,7 +42,7 @@ Escolhi C porque o cliente pediu duas coisas ao mesmo tempo: estilo Unimed (acha
 
 - **Montserrat Variable** (títulos, botões, números): é a construção das letras gravadas no logo, com W de vértice reto e C quase circular. Peso 640, o do logo. Sempre em caixa normal, nunca tudo em maiúsculas.
 - **Atkinson Hyperlegible Next Variable** (todo o resto): criada pelo Braille Institute para quem enxerga pouco. Distingue I, l e 1. Combina com um público de mais de 50 anos no celular.
-- O zero original da Atkinson é cortado. `tokens.css` troca só esse algarismo pelo da Montserrat; use `var(--fonte-texto)` e não escreva o nome da fonte direto.
+- O zero original da Atkinson é cortado. `tokens.css` troca só esse algarismo por uma versão sem corte, feita do próprio zero da Atkinson (mesmo peso e largura); use `var(--fonte-texto)` e não escreva o nome da fonte direto.
 - `text-wrap: balance` nos títulos, `text-wrap: pretty` nos parágrafos, `max-width: var(--largura-leitura)` em texto corrido.
 
 ### Grade
