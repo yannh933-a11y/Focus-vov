@@ -1,6 +1,8 @@
 // Conversa com a API e traduz cada resposta em uma situação que a tela sabe explicar.
 // Só conta como registrado o que veio com protocolo, e como não registrado o que a API negou com um código.
 // Qualquer outra coisa (queda, demora, página de erro em HTML) fica sem confirmação.
+import { linkWhatsApp, mensagemSolicitacao } from '../../shared/whatsapp.js';
+
 const ROTA = '/api/solicitacoes';
 const TEMPO_LIMITE = 20_000;
 
@@ -14,7 +16,14 @@ export function novoEnvio() {
   return hexa.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
+// Site de exemplo (ver construcao/exemplo.js): nada sai daqui e a mensagem do WhatsApp chega marcada como teste.
+function simularEnvio(dados) {
+  const protocolo = 'EXEMPLO';
+  return { tipo: 'registrado', protocolo, whatsappUrl: linkWhatsApp(`[TESTE do site, desconsiderar] ${mensagemSolicitacao(dados, protocolo)}`) };
+}
+
 export async function enviarPedido(dados) {
+  if (import.meta.env?.MODE === 'exemplo') return simularEnvio(dados);
   const semRede = navigator.onLine === false; // antes de enviar: se já não havia internet, nada saiu daqui
   let resposta;
   let corpo;

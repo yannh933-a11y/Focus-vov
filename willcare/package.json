@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:exemplo": "vite build --mode exemplo",
     "start": "node server/local.mjs",
     "test": "node --test tests/*.test.js",
     "test:e2e": "node --test --test-reporter=spec tests/ponta-a-ponta.mjs"

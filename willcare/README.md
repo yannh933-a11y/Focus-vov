@@ -7,7 +7,7 @@ Este guia é para quem não programa.
 ## Ver o site no computador
 
 1. Instale o [Node.js](https://nodejs.org), versão 22 ou mais nova.
-2. Abra o terminal dentro desta pasta (`willcare`) e rode uma única vez:
+2. Abra o terminal dentro da pasta do projeto e rode uma única vez:
    ```
    npm install
    ```
@@ -45,13 +45,20 @@ O endereço é `http://127.0.0.1:3000`. Os pedidos feitos no computador ficam na
 
 Depois de mudar, rode `npm test` e `npm run build`. Um preço escrito errado interrompe os dois, e a mensagem diz qual benefício corrigir.
 
+## Site de exemplo e site definitivo
+
+- **Exemplo** (`npm run build:exemplo`): avisa no topo que nada é gravado, simula o pedido e fica fora do Google. Serve para mostrar o site.
+- **Definitivo** (`npm run build`): grava os pedidos e aparece no Google.
+
+Quem escolhe é a linha `buildCommand` de `vercel.json`. Para trocar, mude só essa linha e publique de novo.
+
 ## Publicar na Vercel
 
 O plano gratuito da Vercel (Hobby) é só para uso pessoal, não comercial. Para o site da empresa, confira os [termos](https://vercel.com/legal/terms) e o plano pago antes de publicar.
 
 1. Envie o projeto para o GitHub.
-2. Em [vercel.com/new](https://vercel.com/new), importe o repositório como um projeto **novo**. Ele é separado do aplicativo que fica na raiz do mesmo repositório.
-3. Em **Root Directory**, escolha `willcare`. O resto a Vercel lê de `vercel.json`.
+2. Em [vercel.com/new](https://vercel.com/new), importe o repositório como um projeto **novo**.
+3. Se o site estiver dentro de uma pasta do repositório, escolha essa pasta em **Root Directory**. O resto a Vercel lê de `vercel.json`.
 4. Em **Environment Variables**, cadastre:
 
    | Nome | Valor |
