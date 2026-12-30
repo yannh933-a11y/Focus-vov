@@ -61,8 +61,6 @@
 .icone { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .icone-fundo { display: grid; flex: none; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: var(--raio-medio); background: var(--cor-agua); color: var(--cor-saude); }
 
-.aviso-exemplo { max-width: none; padding: 0.625rem var(--margem-pagina); background: var(--cor-branco); font-size: 1rem; font-weight: var(--peso-texto-forte); line-height: 1.4; text-align: center; }
-
 /* ---------- Faixa do topo: com quem o site está falando ---------- */
 .faixa { background: var(--cor-petroleo); }
 .faixa .conteudo { display: flex; align-items: stretch; justify-content: space-between; }

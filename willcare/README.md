@@ -47,7 +47,7 @@ Depois de mudar, rode `npm test` e `npm run build`. Um preço escrito errado int
 
 ## Site de exemplo e site definitivo
 
-- **Exemplo** (`npm run build:exemplo`): avisa no topo que nada é gravado, simula o pedido e fica fora do Google. Serve para mostrar o site.
+- **Exemplo** (`npm run build:exemplo`): simula o pedido, avisa no fim que ele não foi gravado e fica fora do Google. Serve para mostrar o site.
 - **Definitivo** (`npm run build`): grava os pedidos e aparece no Google.
 
 Quem escolhe é a linha `buildCommand` de `vercel.json`. Para trocar, mude só essa linha e publique de novo.
